@@ -1,8 +1,12 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config.settings import settings
 from app.routers.system import router as system_router
+from app.routers.auth import router as auth_router
+from app.routers.users import router as users_router
 
 
 app = FastAPI(
@@ -27,7 +31,30 @@ app.add_middleware(
 )
 
 
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError,
+):
+
+    errors = [
+        {
+            "loc": list(error["loc"]),
+            "msg": "Invalid request value",
+            "type": error["type"],
+        }
+        for error in exc.errors()
+    ]
+
+    return JSONResponse(
+        status_code=422,
+        content={"detail": errors},
+    )
+
+
 app.include_router(system_router)
+app.include_router(auth_router)
+app.include_router(users_router)
 
 
 @app.get("/", tags=["System"])
