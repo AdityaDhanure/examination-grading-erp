@@ -7,6 +7,8 @@ from app.config.settings import settings
 from app.routers.system import router as system_router
 from app.routers.auth import router as auth_router
 from app.routers.users import router as users_router
+from app.routers.academic import router as academic_router
+from app.routers.examination import router as examination_router
 
 
 app = FastAPI(
@@ -55,6 +57,8 @@ async def validation_exception_handler(
 app.include_router(system_router)
 app.include_router(auth_router)
 app.include_router(users_router)
+app.include_router(academic_router)
+app.include_router(examination_router)
 
 
 @app.get("/", tags=["System"])
