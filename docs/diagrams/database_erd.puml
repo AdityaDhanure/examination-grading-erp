@@ -1,0 +1,384 @@
+@startuml
+title Examinations and Grading ERP - Database ER Diagram
+
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam ArrowColor #64748B
+skinparam entityBackgroundColor #F8FAFC
+skinparam entityBorderColor #334155
+skinparam packageBackgroundColor #EFF6FF
+skinparam packageBorderColor #64748B
+
+package "Authentication and Authorization" {
+  entity "roles" as roles {
+    * id : INTEGER <<PK, NOT NULL>>
+    * code : VARCHAR(50) <<NOT NULL>>
+    * name : VARCHAR(100) <<NOT NULL>>
+      description : TEXT
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "users" as users {
+    * id : INTEGER <<PK, NOT NULL>>
+    * role_id : INTEGER <<FK, NOT NULL>>
+    * full_name : VARCHAR(150) <<NOT NULL>>
+    * email : VARCHAR(255) <<NOT NULL>>
+    * password_hash : VARCHAR(255) <<NOT NULL>>
+    * is_active : BOOLEAN <<NOT NULL>>
+      last_login_at : DATETIME
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "audit_logs" as audit_logs {
+    * id : INTEGER <<PK, NOT NULL>>
+      user_id : INTEGER <<FK>>
+    * action : VARCHAR(100) <<NOT NULL>>
+      entity_type : VARCHAR(100)
+      entity_id : INTEGER
+      details : JSONB
+    * created_at : DATETIME <<NOT NULL>>
+  }
+
+}
+
+package "Academic Master Data" {
+  entity "departments" as departments {
+    * id : INTEGER <<PK, NOT NULL>>
+    * code : VARCHAR(20) <<NOT NULL>>
+    * name : VARCHAR(150) <<NOT NULL>>
+    * is_active : BOOLEAN <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "programmes" as programmes {
+    * id : INTEGER <<PK, NOT NULL>>
+    * department_id : INTEGER <<FK, NOT NULL>>
+    * code : VARCHAR(30) <<NOT NULL>>
+    * name : VARCHAR(150) <<NOT NULL>>
+    * duration_semesters : INTEGER <<NOT NULL>>
+    * is_active : BOOLEAN <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "academic_terms" as academic_terms {
+    * id : INTEGER <<PK, NOT NULL>>
+    * academic_year : VARCHAR(9) <<NOT NULL>>
+    * term_number : INTEGER <<NOT NULL>>
+    * start_date : DATE <<NOT NULL>>
+    * end_date : DATE <<NOT NULL>>
+    * is_active : BOOLEAN <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "students" as students {
+    * id : INTEGER <<PK, NOT NULL>>
+    * user_id : INTEGER <<FK, NOT NULL>>
+    * programme_id : INTEGER <<FK, NOT NULL>>
+    * registration_number : VARCHAR(30) <<NOT NULL>>
+    * roll_number : VARCHAR(30) <<NOT NULL>>
+    * admission_year : INTEGER <<NOT NULL>>
+    * current_semester : INTEGER <<NOT NULL>>
+    * is_active : BOOLEAN <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "faculty" as faculty {
+    * id : INTEGER <<PK, NOT NULL>>
+    * user_id : INTEGER <<FK, NOT NULL>>
+    * department_id : INTEGER <<FK, NOT NULL>>
+    * employee_code : VARCHAR(30) <<NOT NULL>>
+    * designation : VARCHAR(100) <<NOT NULL>>
+    * is_active : BOOLEAN <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "courses" as courses {
+    * id : INTEGER <<PK, NOT NULL>>
+    * programme_id : INTEGER <<FK, NOT NULL>>
+    * code : VARCHAR(30) <<NOT NULL>>
+    * name : VARCHAR(150) <<NOT NULL>>
+    * credits : NUMERIC(5, 2) <<NOT NULL>>
+    * semester_number : INTEGER <<NOT NULL>>
+    * course_type : VARCHAR(20) <<NOT NULL>>
+    * is_active : BOOLEAN <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "course_enrollments" as course_enrollments {
+    * id : INTEGER <<PK, NOT NULL>>
+    * student_id : INTEGER <<FK, NOT NULL>>
+    * course_id : INTEGER <<FK, NOT NULL>>
+    * academic_term_id : INTEGER <<FK, NOT NULL>>
+    * status : VARCHAR(20) <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "faculty_assignments" as faculty_assignments {
+    * id : INTEGER <<PK, NOT NULL>>
+    * faculty_id : INTEGER <<FK, NOT NULL>>
+    * course_id : INTEGER <<FK, NOT NULL>>
+    * academic_term_id : INTEGER <<FK, NOT NULL>>
+    * is_active : BOOLEAN <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+}
+
+package "Examination Planning" {
+  entity "examinations" as examinations {
+    * id : INTEGER <<PK, NOT NULL>>
+    * academic_term_id : INTEGER <<FK, NOT NULL>>
+    * code : VARCHAR(30) <<NOT NULL>>
+    * name : VARCHAR(150) <<NOT NULL>>
+    * exam_type : VARCHAR(30) <<NOT NULL>>
+    * start_date : DATE <<NOT NULL>>
+    * end_date : DATE <<NOT NULL>>
+    * status : VARCHAR(20) <<NOT NULL>>
+    * created_by : INTEGER <<FK, NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "examination_rooms" as examination_rooms {
+    * id : INTEGER <<PK, NOT NULL>>
+    * room_code : VARCHAR(30) <<NOT NULL>>
+    * building : VARCHAR(100) <<NOT NULL>>
+    * capacity : INTEGER <<NOT NULL>>
+    * is_active : BOOLEAN <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "examination_schedules" as examination_schedules {
+    * id : INTEGER <<PK, NOT NULL>>
+    * examination_id : INTEGER <<FK, NOT NULL>>
+    * course_id : INTEGER <<FK, NOT NULL>>
+    * room_id : INTEGER <<FK, NOT NULL>>
+    * exam_date : DATE <<NOT NULL>>
+    * start_time : TIME <<NOT NULL>>
+    * end_time : TIME <<NOT NULL>>
+    * status : VARCHAR(20) <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+}
+
+package "Eligibility and Hall Tickets" {
+  entity "eligibility_rules" as eligibility_rules {
+    * id : INTEGER <<PK, NOT NULL>>
+    * examination_id : INTEGER <<FK, NOT NULL>>
+    * programme_id : INTEGER <<FK, NOT NULL>>
+    * minimum_attendance : NUMERIC(5, 2) <<NOT NULL>>
+    * require_fee_clearance : BOOLEAN <<NOT NULL>>
+    * require_registration : BOOLEAN <<NOT NULL>>
+    * is_active : BOOLEAN <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "student_eligibility" as student_eligibility {
+    * id : INTEGER <<PK, NOT NULL>>
+    * student_id : INTEGER <<FK, NOT NULL>>
+    * schedule_id : INTEGER <<FK, NOT NULL>>
+    * rule_id : INTEGER <<FK, NOT NULL>>
+      attendance_percentage : NUMERIC(5, 2)
+      fee_cleared : BOOLEAN
+      registration_completed : BOOLEAN
+    * status : VARCHAR(20) <<NOT NULL>>
+      reason : TEXT
+      evaluated_by : INTEGER <<FK>>
+      evaluated_at : DATETIME
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "hall_tickets" as hall_tickets {
+    * id : INTEGER <<PK, NOT NULL>>
+    * ticket_number : VARCHAR(50) <<NOT NULL>>
+    * student_id : INTEGER <<FK, NOT NULL>>
+    * examination_id : INTEGER <<FK, NOT NULL>>
+    * issued_by : INTEGER <<FK, NOT NULL>>
+    * issued_at : DATETIME <<NOT NULL>>
+    * status : VARCHAR(20) <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "hall_ticket_items" as hall_ticket_items {
+    * id : INTEGER <<PK, NOT NULL>>
+    * hall_ticket_id : INTEGER <<FK, NOT NULL>>
+    * schedule_id : INTEGER <<FK, NOT NULL>>
+    * eligibility_id : INTEGER <<FK, NOT NULL>>
+  }
+
+}
+
+package "Assessment and Marks" {
+  entity "assessment_components" as assessment_components {
+    * id : INTEGER <<PK, NOT NULL>>
+    * examination_id : INTEGER <<FK, NOT NULL>>
+    * course_id : INTEGER <<FK, NOT NULL>>
+    * code : VARCHAR(30) <<NOT NULL>>
+    * name : VARCHAR(100) <<NOT NULL>>
+    * component_type : VARCHAR(20) <<NOT NULL>>
+    * maximum_marks : NUMERIC(7, 2) <<NOT NULL>>
+    * passing_marks : NUMERIC(7, 2) <<NOT NULL>>
+    * weightage : NUMERIC(5, 2) <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "student_marks" as student_marks {
+    * id : INTEGER <<PK, NOT NULL>>
+    * component_id : INTEGER <<FK, NOT NULL>>
+    * student_id : INTEGER <<FK, NOT NULL>>
+      marks_obtained : NUMERIC(7, 2)
+    * status : VARCHAR(20) <<NOT NULL>>
+    * entered_by : INTEGER <<FK, NOT NULL>>
+      remarks : TEXT
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "marks_submissions" as marks_submissions {
+    * id : INTEGER <<PK, NOT NULL>>
+    * component_id : INTEGER <<FK, NOT NULL>>
+    * faculty_id : INTEGER <<FK, NOT NULL>>
+    * status : VARCHAR(20) <<NOT NULL>>
+      submitted_at : DATETIME
+      reviewed_by : INTEGER <<FK>>
+      reviewed_at : DATETIME
+      review_remarks : TEXT
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+}
+
+package "Grading and Results" {
+  entity "grading_schemes" as grading_schemes {
+    * id : INTEGER <<PK, NOT NULL>>
+    * programme_id : INTEGER <<FK, NOT NULL>>
+    * code : VARCHAR(30) <<NOT NULL>>
+    * name : VARCHAR(100) <<NOT NULL>>
+    * maximum_grade_point : NUMERIC(5, 2) <<NOT NULL>>
+    * is_active : BOOLEAN <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "grade_bands" as grade_bands {
+    * id : INTEGER <<PK, NOT NULL>>
+    * grading_scheme_id : INTEGER <<FK, NOT NULL>>
+    * letter_grade : VARCHAR(5) <<NOT NULL>>
+    * minimum_percentage : NUMERIC(5, 2) <<NOT NULL>>
+    * maximum_percentage : NUMERIC(5, 2) <<NOT NULL>>
+    * grade_point : NUMERIC(5, 2) <<NOT NULL>>
+    * is_passing : BOOLEAN <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "student_results" as student_results {
+    * id : INTEGER <<PK, NOT NULL>>
+    * student_id : INTEGER <<FK, NOT NULL>>
+    * examination_id : INTEGER <<FK, NOT NULL>>
+    * grading_scheme_id : INTEGER <<FK, NOT NULL>>
+    * total_credits : NUMERIC(7, 2) <<NOT NULL>>
+    * earned_credits : NUMERIC(7, 2) <<NOT NULL>>
+      sgpa : NUMERIC(5, 2)
+    * outcome : VARCHAR(20) <<NOT NULL>>
+    * status : VARCHAR(20) <<NOT NULL>>
+    * calculated_by : INTEGER <<FK, NOT NULL>>
+      approved_by : INTEGER <<FK>>
+      approved_at : DATETIME
+      published_by : INTEGER <<FK>>
+      published_at : DATETIME
+      remarks : TEXT
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+  entity "course_results" as course_results {
+    * id : INTEGER <<PK, NOT NULL>>
+    * student_result_id : INTEGER <<FK, NOT NULL>>
+    * course_id : INTEGER <<FK, NOT NULL>>
+      grade_band_id : INTEGER <<FK>>
+    * percentage : NUMERIC(5, 2) <<NOT NULL>>
+    * letter_grade : VARCHAR(5) <<NOT NULL>>
+    * grade_point : NUMERIC(5, 2) <<NOT NULL>>
+    * credits : NUMERIC(5, 2) <<NOT NULL>>
+    * outcome : VARCHAR(20) <<NOT NULL>>
+    * created_at : DATETIME <<NOT NULL>>
+    * updated_at : DATETIME <<NOT NULL>>
+  }
+
+}
+
+departments ||--o{ programmes : department_id
+roles ||--o{ users : role_id
+users |o--o{ audit_logs : user_id
+programmes ||--o{ courses : programme_id
+academic_terms ||--o{ examinations : academic_term_id
+users ||--o{ examinations : created_by
+departments ||--o{ faculty : department_id
+users ||--o| faculty : user_id
+programmes ||--o{ grading_schemes : programme_id
+programmes ||--o{ students : programme_id
+users ||--o| students : user_id
+courses ||--o{ assessment_components : course_id
+examinations ||--o{ assessment_components : examination_id
+academic_terms ||--o{ course_enrollments : academic_term_id
+courses ||--o{ course_enrollments : course_id
+students ||--o{ course_enrollments : student_id
+examinations ||--o{ eligibility_rules : examination_id
+programmes ||--o{ eligibility_rules : programme_id
+courses ||--o{ examination_schedules : course_id
+examination_rooms ||--o{ examination_schedules : room_id
+examinations ||--o{ examination_schedules : examination_id
+academic_terms ||--o{ faculty_assignments : academic_term_id
+courses ||--o{ faculty_assignments : course_id
+faculty ||--o{ faculty_assignments : faculty_id
+grading_schemes ||--o{ grade_bands : grading_scheme_id
+examinations ||--o{ hall_tickets : examination_id
+students ||--o{ hall_tickets : student_id
+users ||--o{ hall_tickets : issued_by
+examinations ||--o{ student_results : examination_id
+grading_schemes ||--o{ student_results : grading_scheme_id
+students ||--o{ student_results : student_id
+users |o--o{ student_results : approved_by
+users ||--o{ student_results : calculated_by
+users |o--o{ student_results : published_by
+courses ||--o{ course_results : course_id
+grade_bands |o--o{ course_results : grade_band_id
+student_results ||--o{ course_results : student_result_id
+assessment_components ||--o{ marks_submissions : component_id
+faculty ||--o{ marks_submissions : faculty_id
+users |o--o{ marks_submissions : reviewed_by
+eligibility_rules ||--o{ student_eligibility : rule_id
+examination_schedules ||--o{ student_eligibility : schedule_id
+students ||--o{ student_eligibility : student_id
+users |o--o{ student_eligibility : evaluated_by
+assessment_components ||--o{ student_marks : component_id
+students ||--o{ student_marks : student_id
+users ||--o{ student_marks : entered_by
+examination_schedules ||--o{ hall_ticket_items : schedule_id
+hall_tickets ||--o{ hall_ticket_items : hall_ticket_id
+student_eligibility ||--o{ hall_ticket_items : eligibility_id
+
+@enduml

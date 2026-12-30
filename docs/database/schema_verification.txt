@@ -1,0 +1,46 @@
+=================================================================
+EXAMINATIONS AND GRADING ERP
+DATABASE SCHEMA VERIFICATION
+=================================================================
+Database: examination_grading_db
+Database user: exam_erp_user
+Schema: public
+-----------------------------------------------------------------
+Expected application tables: 25
+Actual application tables:   25
+Total physical tables:       26
+Missing tables:              0
+Unexpected tables:           0
+-----------------------------------------------------------------
+[FOUND] academic_terms            Columns: 8   Foreign keys: 0
+[FOUND] assessment_components     Columns: 11  Foreign keys: 2
+[FOUND] audit_logs                Columns: 7   Foreign keys: 1
+[FOUND] course_enrollments        Columns: 7   Foreign keys: 3
+[FOUND] course_results            Columns: 11  Foreign keys: 3
+[FOUND] courses                   Columns: 10  Foreign keys: 1
+[FOUND] departments               Columns: 6   Foreign keys: 0
+[FOUND] eligibility_rules         Columns: 9   Foreign keys: 2
+[FOUND] examination_rooms         Columns: 7   Foreign keys: 0
+[FOUND] examination_schedules     Columns: 10  Foreign keys: 3
+[FOUND] examinations              Columns: 11  Foreign keys: 2
+[FOUND] faculty                   Columns: 8   Foreign keys: 2
+[FOUND] faculty_assignments       Columns: 7   Foreign keys: 3
+[FOUND] grade_bands               Columns: 9   Foreign keys: 1
+[FOUND] grading_schemes           Columns: 8   Foreign keys: 1
+[FOUND] hall_ticket_items         Columns: 4   Foreign keys: 3
+[FOUND] hall_tickets              Columns: 9   Foreign keys: 3
+[FOUND] marks_submissions         Columns: 10  Foreign keys: 3
+[FOUND] programmes                Columns: 8   Foreign keys: 1
+[FOUND] roles                     Columns: 6   Foreign keys: 0
+[FOUND] student_eligibility       Columns: 13  Foreign keys: 4
+[FOUND] student_marks             Columns: 9   Foreign keys: 3
+[FOUND] student_results           Columns: 17  Foreign keys: 6
+[FOUND] students                  Columns: 10  Foreign keys: 2
+[FOUND] users                     Columns: 9   Foreign keys: 1
+-----------------------------------------------------------------
+Expected foreign keys: 50
+Actual foreign keys:   50
+Primary keys:          25
+=================================================================
+FINAL RESULT: DATABASE SCHEMA VERIFICATION PASSED
+=================================================================

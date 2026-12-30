@@ -56,6 +56,8 @@ function App() {
 
   const [backendVersion, setBackendVersion] = useState('—')
 
+  const [databaseStatus, setDatabaseStatus] = useState<BackendStatus>('checking')
+
   useEffect(() => {
     async function checkBackend() {
       try {
@@ -77,6 +79,30 @@ function App() {
 
     void checkBackend()
   }, [])
+
+  useEffect(() => {
+  async function checkDatabase() {
+    try {
+      const response = await axios.get(
+        `${API_URL}/api/v1/health/database`,
+        { timeout: 10000 }
+      )
+
+      if (
+        response.data.status === 'healthy' &&
+        response.data.connection === 'connected'
+      ) {
+        setDatabaseStatus('connected')
+      } else {
+        setDatabaseStatus('disconnected')
+      }
+    } catch {
+      setDatabaseStatus('disconnected')
+    }
+  }
+
+  void checkDatabase()
+}, [])
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -173,19 +199,41 @@ function App() {
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-5">
+
               <div className="mb-3 flex items-center gap-2 text-slate-500">
                 <Database size={20} />
                 Database
               </div>
 
-              <p className="font-semibold text-slate-800">
+              {databaseStatus === 'checking' && (
+                <div className="flex items-center gap-2 text-slate-600">
+                  <LoaderCircle
+                    className="animate-spin"
+                    size={20}
+                  />
+                  Checking connection
+                </div>
+              )}
+
+              {databaseStatus === 'connected' && (
+                <div className="flex items-center gap-2 font-semibold text-green-700">
+                  <CheckCircle2 size={20} />
+                  Connected
+                </div>
+              )}
+
+              {databaseStatus === 'disconnected' && (
+                <div className="flex items-center gap-2 font-semibold text-red-600">
+                  <CircleAlert size={20} />
+                  Disconnected
+                </div>
+              )}
+
+              <p className="mt-2 text-sm text-slate-500">
                 PostgreSQL 16
               </p>
 
-              <p className="mt-2 text-sm text-slate-500">
-                Application configuration pending
-              </p>
-            </div>
+            </div>  
 
             <div className="rounded-xl border border-slate-200 bg-white p-5">
               <div className="mb-3 flex items-center gap-2 text-slate-500">
