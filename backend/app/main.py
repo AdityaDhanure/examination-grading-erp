@@ -9,6 +9,7 @@ from app.routers.auth import router as auth_router
 from app.routers.users import router as users_router
 from app.routers.academic import router as academic_router
 from app.routers.examination import router as examination_router
+from app.routers.eligibility import router as eligibility_router
 
 
 app = FastAPI(
@@ -59,6 +60,7 @@ app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(academic_router)
 app.include_router(examination_router)
+app.include_router(eligibility_router)
 
 
 @app.get("/", tags=["System"])
