@@ -1181,3 +1181,457 @@ p {
     flex-wrap: wrap;
   }
 }
+
+/* Functional module components */
+
+.module-tabs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 6px;
+  margin-bottom: 22px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.module-tabs button {
+  padding: 11px 15px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.module-tabs button:hover {
+  background: #f1f5f9;
+}
+
+.module-tabs button.active {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 650;
+}
+
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  color: #94a3b8;
+  background: white;
+}
+
+.search-box input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: #334155;
+  font-size: 13px;
+}
+
+.search-box:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.search-box input:focus-visible {
+  outline: none;
+}
+
+.record-count {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.form-note {
+  margin-top: 16px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.button-group,
+.module-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.module-actions {
+  justify-content: flex-end;
+  margin-bottom: 18px;
+}
+
+.btn-small {
+  min-height: 32px;
+  padding: 6px 11px;
+  font-size: 12px;
+}
+
+.btn-danger {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #be123c;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #ffe4e6;
+}
+
+.btn-success {
+  background: #15803d;
+  color: white;
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #166534;
+}
+
+.selection-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 18px 20px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.selection-summary strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.selection-summary p {
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+/* Sidebar scrollbar refinement */
+
+.sidebar-nav {
+  scrollbar-width: thin;
+  scrollbar-color: #475569 transparent;
+}
+
+@media (max-width: 700px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .module-tabs button {
+    font-size: 12px;
+    padding: 9px 11px;
+  }
+
+  .selection-summary {
+    flex-wrap: wrap;
+  }
+}
+
+/* Eligibility management */
+
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 24px;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #334155;
+  cursor: pointer;
+}
+
+.checkbox-field input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.eligibility-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.eligibility-stat {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+}
+
+.eligibility-stat span {
+  display: block;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.eligibility-stat strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 30px;
+  color: #0f172a;
+}
+
+.eligibility-stat.eligible strong {
+  color: #15803d;
+}
+
+.eligibility-stat.ineligible strong {
+  color: #dc2626;
+}
+
+/* Printable hall ticket */
+
+.hall-ticket-container {
+  margin: 24px 0;
+}
+
+.hall-ticket-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.hall-ticket-document {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 36px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: white;
+  color: #0f172a;
+}
+
+.ticket-header {
+  text-align: center;
+  border-bottom: 2px solid #1e3a5f;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+}
+
+.ticket-header svg {
+  margin: 0 auto 10px;
+  color: #1e3a5f;
+}
+
+.ticket-header h2 {
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.ticket-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 20px 0 8px;
+  letter-spacing: 1px;
+}
+
+.ticket-header p {
+  color: #475569;
+  font-size: 13px;
+}
+
+.ticket-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 30px;
+}
+
+.ticket-details span {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.ticket-details strong {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.hall-ticket-document h4 {
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 14px;
+}
+
+.ticket-building {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.ticket-instructions {
+  margin-top: 28px;
+  padding: 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+.ticket-instructions ol {
+  list-style: decimal;
+  padding-left: 20px;
+  font-size: 12px;
+  line-height: 1.9;
+  color: #475569;
+}
+
+.ticket-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 30px;
+  margin-top: 25px;
+  border-top: 1px solid #cbd5e1;
+  font-size: 13px;
+}
+
+.ticket-footer p {
+  margin-top: 10px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.ticket-disclaimer {
+  margin-top: 30px;
+  text-align: center;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.revoked-ticket {
+  padding: 12px;
+  margin-bottom: 20px;
+  background: #fef2f2;
+  color: #b91c1c;
+  text-align: center;
+  font-weight: 700;
+  border: 1px solid #fecaca;
+}
+
+@media (max-width: 700px) {
+  .eligibility-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-details {
+    grid-template-columns: 1fr;
+  }
+
+  .hall-ticket-document {
+    padding: 20px;
+  }
+
+  .ticket-footer {
+    flex-wrap: wrap;
+  }
+}
+
+/* Print only the selected hall ticket */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body:has(#printable-hall-ticket) * {
+    visibility: hidden !important;
+  }
+
+  #printable-hall-ticket,
+  #printable-hall-ticket * {
+    visibility: visible !important;
+  }
+
+  body:has(#printable-hall-ticket) {
+    background: white !important;
+    overflow: visible !important;
+  }
+
+  body:has(#printable-hall-ticket)
+    *:has(#printable-hall-ticket) {
+    overflow: visible !important;
+    transform: none !important;
+  }
+
+  #printable-hall-ticket {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 12px;
+    border: none;
+    box-shadow: none;
+    font-size: 11px;
+  }
+
+  #printable-hall-ticket .table-wrapper {
+    overflow: visible;
+  }
+
+  #printable-hall-ticket tr,
+  #printable-hall-ticket .ticket-details,
+  #printable-hall-ticket .ticket-footer {
+    break-inside: avoid;
+  }
+
+  #printable-hall-ticket .ticket-instructions {
+    background: white;
+  }
+}

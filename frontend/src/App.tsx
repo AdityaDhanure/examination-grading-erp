@@ -31,6 +31,13 @@ import {
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import AcademicData from "./pages/AcademicData";
+import UserManagement from "./pages/UserManagement";
+import ExaminationPlanning from "./pages/ExaminationPlanning";
+import EligibilityManagement from "./pages/EligibilityManagement";
+import HallTicketManagement from "./pages/HallTicketManagement";
+import StudentEligibility from "./pages/StudentEligibility";
+import StudentHallTickets from "./pages/StudentHallTickets";
 
 import {
   ROLE_LABELS,
@@ -307,9 +314,23 @@ function AppRoutes() {
               path={module.path}
               element={
                 <RoleRoute roles={module.roles}>
-                  <ModulePlaceholder
-                    title={module.title}
-                  />
+                  {module.path === "/academic" ? (
+                    <AcademicData />
+                  ) : module.path === "/users" ? (
+                    <UserManagement />
+                  ) : module.path === "/examinations" ? (
+                    <ExaminationPlanning />
+                  ) : module.path === "/eligibility" ? (
+                    <EligibilityManagement />
+                  ) : module.path === "/hall-tickets" ? (
+                    <HallTicketManagement />
+                  ) : module.path === "/student/eligibility" ? (
+                    <StudentEligibility />
+                  ) : module.path === "/student/hall-tickets" ? (
+                    <StudentHallTickets />
+                  ) : (
+                    <ModulePlaceholder title={module.title} />
+                  )}
                 </RoleRoute>
               }
             />
