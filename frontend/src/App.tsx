@@ -40,6 +40,9 @@ import StudentEligibility from "./pages/StudentEligibility";
 import StudentHallTickets from "./pages/StudentHallTickets";
 import AssessmentManagement from "./pages/AssessmentManagement";
 import MarksReview from "./pages/MarksReview";
+import GradingSchemes from "./pages/GradingSchemes";
+import ResultManagement from "./pages/ResultManagement";
+import StudentResults from "./pages/StudentResults";
 
 import {
   ROLE_LABELS,
@@ -334,6 +337,12 @@ function AppRoutes() {
                     <AssessmentManagement />
                   ) : module.path === "/marks-review" ? (
                     <MarksReview />
+                  ) : module.path === "/grading-schemes" ? (
+                    <GradingSchemes />
+                  ) : module.path === "/results" ? (
+                    <ResultManagement />
+                  ) : module.path === "/student/results" ? (
+                    <StudentResults />
                   ) : (
                     <ModulePlaceholder title={module.title} />
                   )}
