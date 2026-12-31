@@ -1,0 +1,253 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.0, pytest-9.2.0, pluggy-1.7.0 -- D:\VS Code\VJTI Projects\SE\Examination-Grading-ERP\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\VS Code\VJTI Projects\SE\Examination-Grading-ERP\backend
+plugins: anyio-4.17.0, cov-7.1.0
+collecting ... collected 202 items
+
+tests/test_assessment_api.py::test_create_component PASSED               [  0%]
+tests/test_assessment_api.py::test_faculty_create_component PASSED       [  0%]
+tests/test_assessment_api.py::test_duplicate_component PASSED            [  1%]
+tests/test_assessment_api.py::test_invalid_passing_marks PASSED          [  1%]
+tests/test_assessment_api.py::test_weightage_exceeds_100 PASSED          [  2%]
+tests/test_assessment_api.py::test_weightage_exactly_100 PASSED          [  2%]
+tests/test_assessment_api.py::test_list_components PASSED                [  3%]
+tests/test_assessment_api.py::test_get_component PASSED                  [  3%]
+tests/test_assessment_api.py::test_update_component PASSED               [  4%]
+tests/test_assessment_api.py::test_faculty_assignments PASSED            [  4%]
+tests/test_assessment_api.py::test_component_students PASSED             [  5%]
+tests/test_assessment_api.py::test_bulk_marks_entry PASSED               [  5%]
+tests/test_assessment_api.py::test_marks_above_maximum PASSED            [  6%]
+tests/test_assessment_api.py::test_negative_marks PASSED                 [  6%]
+tests/test_assessment_api.py::test_absent_student PASSED                 [  7%]
+tests/test_assessment_api.py::test_absent_student_with_marks PASSED      [  7%]
+tests/test_assessment_api.py::test_duplicate_student_marks PASSED        [  8%]
+tests/test_assessment_api.py::test_unenrolled_student PASSED             [  8%]
+tests/test_assessment_api.py::test_update_draft_marks PASSED             [  9%]
+tests/test_assessment_api.py::test_component_locked_after_marks_entry PASSED [  9%]
+tests/test_assessment_api.py::test_incomplete_marks_submission PASSED    [ 10%]
+tests/test_assessment_api.py::test_submit_complete_marks PASSED          [ 10%]
+tests/test_assessment_api.py::test_submitted_marks_locked PASSED         [ 11%]
+tests/test_assessment_api.py::test_approve_submission PASSED             [ 11%]
+tests/test_assessment_api.py::test_approved_marks_locked PASSED          [ 12%]
+tests/test_assessment_api.py::test_return_and_resubmit PASSED            [ 12%]
+tests/test_assessment_api.py::test_return_requires_remarks PASSED        [ 13%]
+tests/test_assessment_api.py::test_faculty_cannot_approve PASSED         [ 13%]
+tests/test_assessment_api.py::test_student_cannot_enter_marks PASSED     [ 14%]
+tests/test_assessment_api.py::test_unassigned_faculty PASSED             [ 14%]
+tests/test_assessment_api.py::test_list_submissions PASSED               [ 15%]
+tests/test_assessment_api.py::test_unauthenticated_assessment_access PASSED [ 15%]
+tests/test_assessment_api.py::test_marks_approval_audit PASSED           [ 16%]
+tests/test_auth_api.py::test_successful_login PASSED                     [ 16%]
+tests/test_auth_api.py::test_incorrect_password PASSED                   [ 17%]
+tests/test_auth_api.py::test_nonexistent_user PASSED                     [ 17%]
+tests/test_auth_api.py::test_inactive_user_login PASSED                  [ 18%]
+tests/test_auth_api.py::test_email_normalization PASSED                  [ 18%]
+tests/test_auth_api.py::test_invalid_email PASSED                        [ 19%]
+tests/test_auth_api.py::test_missing_password PASSED                     [ 19%]
+tests/test_auth_api.py::test_profile_without_token PASSED                [ 20%]
+tests/test_auth_api.py::test_profile_invalid_token PASSED                [ 20%]
+tests/test_auth_api.py::test_authenticated_profile PASSED                [ 21%]
+tests/test_auth_api.py::test_login_for_each_role[ADMIN] PASSED           [ 21%]
+tests/test_auth_api.py::test_login_for_each_role[EXAM_CELL] PASSED       [ 22%]
+tests/test_auth_api.py::test_login_for_each_role[FACULTY] PASSED         [ 22%]
+tests/test_auth_api.py::test_login_for_each_role[STUDENT] PASSED         [ 23%]
+tests/test_auth_api.py::test_last_login_updated PASSED                   [ 23%]
+tests/test_auth_api.py::test_successful_login_audit PASSED               [ 24%]
+tests/test_auth_api.py::test_failed_login_audit PASSED                   [ 24%]
+tests/test_eligibility_api.py::test_create_rule PASSED                   [ 25%]
+tests/test_eligibility_api.py::test_duplicate_rule PASSED                [ 25%]
+tests/test_eligibility_api.py::test_list_rules PASSED                    [ 26%]
+tests/test_eligibility_api.py::test_update_rule PASSED                   [ 26%]
+tests/test_eligibility_api.py::test_invalid_attendance_rule PASSED       [ 27%]
+tests/test_eligibility_api.py::test_eligibility_decision[90-True-True-ELIGIBLE] PASSED [ 27%]
+tests/test_eligibility_api.py::test_eligibility_decision[75-True-True-ELIGIBLE] PASSED [ 28%]
+tests/test_eligibility_api.py::test_eligibility_decision[74-True-True-INELIGIBLE] PASSED [ 28%]
+tests/test_eligibility_api.py::test_eligibility_decision[90-False-True-INELIGIBLE] PASSED [ 29%]
+tests/test_eligibility_api.py::test_eligibility_decision[90-True-False-INELIGIBLE] PASSED [ 29%]
+tests/test_eligibility_api.py::test_eligibility_decision[None-True-True-INELIGIBLE] PASSED [ 30%]
+tests/test_eligibility_api.py::test_eligibility_decision[90-None-True-INELIGIBLE] PASSED [ 30%]
+tests/test_eligibility_api.py::test_eligibility_decision[90-True-None-INELIGIBLE] PASSED [ 31%]
+tests/test_eligibility_api.py::test_evaluate_without_rule PASSED         [ 31%]
+tests/test_eligibility_api.py::test_reevaluate_student PASSED            [ 32%]
+tests/test_eligibility_api.py::test_rule_locked_after_evaluation PASSED  [ 32%]
+tests/test_eligibility_api.py::test_generate_hall_ticket PASSED          [ 33%]
+tests/test_eligibility_api.py::test_duplicate_hall_ticket PASSED         [ 33%]
+tests/test_eligibility_api.py::test_no_eligible_examinations PASSED      [ 34%]
+tests/test_eligibility_api.py::test_partial_eligibility_ticket PASSED    [ 34%]
+tests/test_eligibility_api.py::test_issued_ticket_blocks_reevaluation PASSED [ 35%]
+tests/test_eligibility_api.py::test_revoke_and_reissue_ticket PASSED     [ 35%]
+tests/test_eligibility_api.py::test_student_own_ticket PASSED            [ 36%]
+tests/test_eligibility_api.py::test_student_cannot_access_other_ticket PASSED [ 36%]
+tests/test_eligibility_api.py::test_student_eligibility_list PASSED      [ 37%]
+tests/test_eligibility_api.py::test_student_ticket_list PASSED           [ 37%]
+tests/test_eligibility_api.py::test_student_cannot_evaluate PASSED       [ 38%]
+tests/test_eligibility_api.py::test_faculty_cannot_create_rule PASSED    [ 38%]
+tests/test_eligibility_api.py::test_unauthenticated_ticket_access PASSED [ 39%]
+tests/test_eligibility_api.py::test_hall_ticket_audit PASSED             [ 39%]
+tests/test_examination_api.py::test_create_examination PASSED            [ 40%]
+tests/test_examination_api.py::test_list_examinations PASSED             [ 40%]
+tests/test_examination_api.py::test_duplicate_examination PASSED         [ 41%]
+tests/test_examination_api.py::test_invalid_term PASSED                  [ 41%]
+tests/test_examination_api.py::test_examination_outside_term PASSED      [ 42%]
+tests/test_examination_api.py::test_create_room PASSED                   [ 42%]
+tests/test_examination_api.py::test_duplicate_room PASSED                [ 43%]
+tests/test_examination_api.py::test_create_schedule PASSED               [ 43%]
+tests/test_examination_api.py::test_duplicate_course_schedule PASSED     [ 44%]
+tests/test_examination_api.py::test_invalid_schedule_time PASSED         [ 44%]
+tests/test_examination_api.py::test_schedule_outside_exam_dates PASSED   [ 45%]
+tests/test_examination_api.py::test_insufficient_room_capacity PASSED    [ 45%]
+tests/test_examination_api.py::test_room_conflict PASSED                 [ 46%]
+tests/test_examination_api.py::test_student_timetable_conflict PASSED    [ 46%]
+tests/test_examination_api.py::test_non_overlapping_schedule PASSED      [ 47%]
+tests/test_examination_api.py::test_update_schedule PASSED               [ 47%]
+tests/test_examination_api.py::test_publish_examination PASSED           [ 48%]
+tests/test_examination_api.py::test_publish_without_schedule PASSED      [ 48%]
+tests/test_examination_api.py::test_published_schedule_cannot_be_modified PASSED [ 49%]
+tests/test_examination_api.py::test_unauthorized_examination_creation[FACULTY] PASSED [ 49%]
+tests/test_examination_api.py::test_unauthorized_examination_creation[STUDENT] PASSED [ 50%]
+tests/test_examination_api.py::test_examination_without_token PASSED     [ 50%]
+tests/test_examination_api.py::test_student_published_timetable PASSED   [ 50%]
+tests/test_grading.py::test_weighted_percentage PASSED                   [ 51%]
+tests/test_grading.py::test_different_maximum_marks PASSED               [ 51%]
+tests/test_grading.py::test_invalid_component[10-0-100] PASSED           [ 52%]
+tests/test_grading.py::test_invalid_component[-1-100-100] PASSED         [ 52%]
+tests/test_grading.py::test_invalid_component[101-100-100] PASSED        [ 53%]
+tests/test_grading.py::test_invalid_component[50-100-90] PASSED          [ 53%]
+tests/test_grading.py::test_invalid_component[50-100-110] PASSED         [ 54%]
+tests/test_grading.py::test_invalid_component[50-100-0] PASSED           [ 54%]
+tests/test_grading.py::test_empty_components PASSED                      [ 55%]
+tests/test_grading.py::test_sgpa PASSED                                  [ 55%]
+tests/test_grading.py::test_sgpa_with_failed_course PASSED               [ 56%]
+tests/test_grading.py::test_invalid_sgpa_inputs[0-8] PASSED              [ 56%]
+tests/test_grading.py::test_invalid_sgpa_inputs[-3-8] PASSED             [ 57%]
+tests/test_grading.py::test_invalid_sgpa_inputs[3--1] PASSED             [ 57%]
+tests/test_grading.py::test_empty_sgpa PASSED                            [ 58%]
+tests/test_grading.py::test_result_outcome[outcomes0-PASS] PASSED        [ 58%]
+tests/test_grading.py::test_result_outcome[outcomes1-FAIL] PASSED        [ 59%]
+tests/test_grading.py::test_result_outcome[outcomes2-FAIL] PASSED        [ 59%]
+tests/test_grading.py::test_result_outcome[outcomes3-FAIL] PASSED        [ 60%]
+tests/test_grading.py::test_empty_result PASSED                          [ 60%]
+tests/test_grading.py::test_invalid_result_outcome PASSED                [ 61%]
+tests/test_grading.py::test_percentage_boundaries[0-0.00] PASSED         [ 61%]
+tests/test_grading.py::test_percentage_boundaries[100-100.00] PASSED     [ 62%]
+tests/test_grading.py::test_percentage_boundaries[marks2-80.00] PASSED   [ 62%]
+tests/test_password.py::test_password_hash_generation PASSED             [ 63%]
+tests/test_password.py::test_correct_password PASSED                     [ 63%]
+tests/test_password.py::test_incorrect_password PASSED                   [ 64%]
+tests/test_password.py::test_empty_password_verification PASSED          [ 64%]
+tests/test_password.py::test_empty_hash PASSED                           [ 65%]
+tests/test_password.py::test_invalid_hash PASSED                         [ 65%]
+tests/test_password.py::test_empty_password_hashing PASSED               [ 66%]
+tests/test_password.py::test_random_salt PASSED                          [ 66%]
+tests/test_password.py::test_plaintext_not_stored PASSED                 [ 67%]
+tests/test_password.py::test_database_column_compatibility PASSED        [ 67%]
+tests/test_results_api.py::test_create_scheme PASSED                     [ 68%]
+tests/test_results_api.py::test_duplicate_scheme PASSED                  [ 68%]
+tests/test_results_api.py::test_grade_band_gap PASSED                    [ 69%]
+tests/test_results_api.py::test_grade_band_overlap PASSED                [ 69%]
+tests/test_results_api.py::test_grade_point_above_maximum PASSED         [ 70%]
+tests/test_results_api.py::test_list_schemes PASSED                      [ 70%]
+tests/test_results_api.py::test_scheme_details PASSED                    [ 71%]
+tests/test_results_api.py::test_calculate_result PASSED                  [ 71%]
+tests/test_results_api.py::test_incomplete_weightage PASSED              [ 72%]
+tests/test_results_api.py::test_missing_components PASSED                [ 72%]
+tests/test_results_api.py::test_recalculate_draft PASSED                 [ 73%]
+tests/test_results_api.py::test_list_results PASSED                      [ 73%]
+tests/test_results_api.py::test_result_details PASSED                    [ 74%]
+tests/test_results_api.py::test_submit_result PASSED                     [ 74%]
+tests/test_results_api.py::test_approve_result PASSED                    [ 75%]
+tests/test_results_api.py::test_publish_result PASSED                    [ 75%]
+tests/test_results_api.py::test_publish_before_approval PASSED           [ 76%]
+tests/test_results_api.py::test_approve_draft PASSED                     [ 76%]
+tests/test_results_api.py::test_return_and_recalculate PASSED            [ 77%]
+tests/test_results_api.py::test_return_requires_remarks PASSED           [ 77%]
+tests/test_results_api.py::test_published_result_locked PASSED           [ 78%]
+tests/test_results_api.py::test_faculty_cannot_calculate PASSED          [ 78%]
+tests/test_results_api.py::test_student_cannot_create_scheme PASSED      [ 79%]
+tests/test_results_api.py::test_unauthenticated_results PASSED           [ 79%]
+tests/test_results_api.py::test_student_cannot_access_other_result PASSED [ 80%]
+tests/test_results_api.py::test_student_published_result_access PASSED   [ 80%]
+tests/test_results_api.py::test_student_cannot_view_draft PASSED         [ 81%]
+tests/test_results_api.py::test_result_publication_audit PASSED          [ 81%]
+tests/test_tokens.py::test_access_token_generation PASSED                [ 82%]
+tests/test_tokens.py::test_valid_token_decoding PASSED                   [ 82%]
+tests/test_tokens.py::test_token_type PASSED                             [ 83%]
+tests/test_tokens.py::test_token_issuer PASSED                           [ 83%]
+tests/test_tokens.py::test_token_audience PASSED                         [ 84%]
+tests/test_tokens.py::test_token_expiration_duration PASSED              [ 84%]
+tests/test_tokens.py::test_expired_token PASSED                          [ 85%]
+tests/test_tokens.py::test_invalid_token PASSED                          [ 85%]
+tests/test_tokens.py::test_empty_token PASSED                            [ 86%]
+tests/test_tokens.py::test_tampered_token PASSED                         [ 86%]
+tests/test_tokens.py::test_unique_token_generation PASSED                [ 87%]
+tests/test_tokens.py::test_invalid_user_id PASSED                        [ 87%]
+tests/test_users_api.py::test_admin_list_users PASSED                    [ 88%]
+tests/test_users_api.py::test_admin_list_roles PASSED                    [ 88%]
+tests/test_users_api.py::test_admin_create_user PASSED                   [ 89%]
+tests/test_users_api.py::test_duplicate_email PASSED                     [ 89%]
+tests/test_users_api.py::test_invalid_role PASSED                        [ 90%]
+tests/test_users_api.py::test_admin_get_user PASSED                      [ 90%]
+tests/test_users_api.py::test_user_not_found PASSED                      [ 91%]
+tests/test_users_api.py::test_non_admin_cannot_list_users[FACULTY] PASSED [ 91%]
+tests/test_users_api.py::test_non_admin_cannot_list_users[STUDENT] PASSED [ 92%]
+tests/test_users_api.py::test_non_admin_cannot_list_users[EXAM_CELL] PASSED [ 92%]
+tests/test_users_api.py::test_non_admin_cannot_create_users[FACULTY] PASSED [ 93%]
+tests/test_users_api.py::test_non_admin_cannot_create_users[STUDENT] PASSED [ 93%]
+tests/test_users_api.py::test_non_admin_cannot_create_users[EXAM_CELL] PASSED [ 94%]
+tests/test_users_api.py::test_non_admin_cannot_list_roles[FACULTY] PASSED [ 94%]
+tests/test_users_api.py::test_non_admin_cannot_list_roles[STUDENT] PASSED [ 95%]
+tests/test_users_api.py::test_non_admin_cannot_list_roles[EXAM_CELL] PASSED [ 95%]
+tests/test_users_api.py::test_student_cannot_access_other_user PASSED    [ 96%]
+tests/test_users_api.py::test_student_cannot_update_status PASSED        [ 96%]
+tests/test_users_api.py::test_account_deactivation_and_reactivation PASSED [ 97%]
+tests/test_users_api.py::test_admin_cannot_deactivate_self PASSED        [ 97%]
+tests/test_users_api.py::test_change_password PASSED                     [ 98%]
+tests/test_users_api.py::test_change_password_wrong_current PASSED       [ 98%]
+tests/test_users_api.py::test_change_password_same_password PASSED       [ 99%]
+tests/test_users_api.py::test_change_password_too_short PASSED           [ 99%]
+tests/test_users_api.py::test_change_password_without_token PASSED       [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\VS Code\VJTI Projects\SE\Examination-Grading-ERP\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.12.0-final-0 _______________
+
+Name                              Stmts   Miss  Cover   Missing
+---------------------------------------------------------------
+app\repositories\__init__.py          0      0   100%
+app\repositories\assessment.py       48      0   100%
+app\repositories\auth.py             32      0   100%
+app\repositories\eligibility.py      51      1    98%   128
+app\repositories\examination.py      48      2    96%   66, 78
+app\repositories\results.py          54      1    98%   54
+app\routers\__init__.py               0      0   100%
+app\routers\academic.py              53     24    55%   47-56, 73, 86, 99, 116-123, 137-151, 174-180, 204-217, 230
+app\routers\assessment.py            73      0   100%
+app\routers\auth.py                  31      0   100%
+app\routers\eligibility.py           74      8    89%   53, 63, 147-154, 186-193, 212, 220
+app\routers\examination.py           65      8    88%   130, 162, 196-205, 258, 271
+app\routers\results.py               68      3    96%   50, 60, 172
+app\routers\system.py                22     10    55%   23, 33-56
+app\routers\users.py                 42      3    93%   71-73, 126
+app\security\__init__.py              0      0   100%
+app\security\dependencies.py         36      1    97%   61
+app\security\password.py             14      0   100%
+app\security\roles.py                 7      0   100%
+app\security\tokens.py               34      4    88%   25, 28, 93, 98
+app\services\__init__.py              0      0   100%
+app\services\assessment.py          211     25    88%   46, 58, 75, 119, 164, 185, 193, 241, 291, 332, 461, 466, 472, 508, 513, 570-593
+app\services\auth.py                 31      0   100%
+app\services\eligibility.py         160     14    91%   48, 60, 71, 77, 92, 102, 135, 146, 187, 192, 207, 420, 425, 447
+app\services\examination.py         113     11    90%   32, 65, 110, 160, 167, 185, 191, 201, 310, 316, 375
+app\services\results.py             205     32    84%   49, 60, 72, 77, 89, 94, 115, 123, 128, 143, 149, 207, 238-240, 284, 297, 303-304, 310, 315, 328-329, 334, 346-351, 380, 385, 392, 399, 412, 434, 441
+app\services\users.py                67      7    90%   72, 107-116, 155
+app\utils\__init__.py                 0      0   100%
+app\utils\grading.py                 54      1    98%   16
+---------------------------------------------------------------
+TOTAL                              1593    155    90%
+================== 202 passed, 1 warning in 65.25s (0:01:05) ==================
