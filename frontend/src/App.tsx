@@ -38,6 +38,8 @@ import EligibilityManagement from "./pages/EligibilityManagement";
 import HallTicketManagement from "./pages/HallTicketManagement";
 import StudentEligibility from "./pages/StudentEligibility";
 import StudentHallTickets from "./pages/StudentHallTickets";
+import AssessmentManagement from "./pages/AssessmentManagement";
+import MarksReview from "./pages/MarksReview";
 
 import {
   ROLE_LABELS,
@@ -328,6 +330,10 @@ function AppRoutes() {
                     <StudentEligibility />
                   ) : module.path === "/student/hall-tickets" ? (
                     <StudentHallTickets />
+                  ) : module.path === "/assessment" ? (
+                    <AssessmentManagement />
+                  ) : module.path === "/marks-review" ? (
+                    <MarksReview />
                   ) : (
                     <ModulePlaceholder title={module.title} />
                   )}

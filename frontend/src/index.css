@@ -1635,3 +1635,132 @@ p {
     background: white;
   }
 }
+
+/* Assessment and marks management */
+
+.assessment-summary {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(135px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.assessment-summary > div {
+  padding: 18px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.assessment-summary span {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.assessment-summary strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.marks-entry-table {
+  min-width: 780px;
+}
+
+.marks-entry-table td {
+  vertical-align: middle;
+}
+
+.marks-input {
+  width: 100%;
+  min-width: 85px;
+  padding: 9px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  color: #334155;
+  font-size: 13px;
+}
+
+.marks-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px #2563eb15;
+}
+
+.marks-input:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.marks-input.invalid {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.mark-outcome {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mark-outcome.pass {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.mark-outcome.fail,
+.mark-outcome.absent {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.mark-outcome.pending {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.review-filter {
+  max-width: 300px;
+  margin-bottom: 20px;
+}
+
+.review-remarks {
+  margin-top: 24px;
+}
+
+.review-remarks label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.review-remarks textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 13px;
+  color: #334155;
+  background: white;
+}
+
+.review-remarks textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.review-remarks textarea:disabled {
+  background: #f8fafc;
+}
