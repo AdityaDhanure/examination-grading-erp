@@ -1,0 +1,169 @@
+\chapter{Behavioral Design and Workflow Realization}
+\section{Sequence-model conventions}
+The following diagrams are conceptual realizations of actual application workflows. The lifelines represent an actor, the React boundary, an API/service control and persistent storage. Messages summarize service responsibilities, rather than prescribing exact individual internal method calls or an undocumented number of SQL statements. Rejected requests follow an error path and do not perform the intended state transition.
+\newcommand{\seqhead}[4]{%
+\node[life](a) at (0,0){#1};\node[life](b) at (4,0){#2};
+\node[life](c) at (8,0){#3};\node[life](d) at (12,0){#4};
+\foreach \xx in {0,4,8,12}{\draw[dashed,gray] (\xx,-.45)--(\xx,-8.2);}}
+\newcommand{\msg}[4]{\draw[-{Latex},thick,navy] (#1,#3)--node[above,midway,font=\small,align=center]{#4}(#2,#3);}
+\newcommand{\ret}[4]{\draw[-{Latex},dashed,teal] (#1,#3)--node[above,midway,font=\small,align=center]{#4}(#2,#3);}
+\section{Authentication sequence}
+\begin{figure}[H]\centering
+\resizebox{.86\linewidth}{!}{\begin{tikzpicture}[>=Latex,life/.style={draw=navy,fill=pale,minimum width=35mm,minimum height=9mm,align=center,font=\small}]
+\seqhead{User}{Login page}{Auth service}{PostgreSQL}
+\msg{0}{4}{-1}{Email / password}
+\msg{4}{8}{-2}{Login request}
+\msg{8}{12}{-3}{Find active account}
+\ret{12}{8}{-4}{Hash and role}
+\node[draw,rounded corners,fill=pale,font=\small,align=center] at (8,-4.8){Verify password\\and create token};
+\msg{8}{12}{-5.8}{Audit / last login}
+\ret{8}{4}{-6.8}{Token and profile}
+\ret{4}{0}{-7.8}{Role workspace}
+\end{tikzpicture}}
+\caption{Conceptual sign-in sequence with password verification and audit.}
+\end{figure}
+If the account does not exist, is inactive or the password is incorrect, the authentication service rejects the attempt. A valid token alone does not bypass the active-user or role dependencies on later requests. Password and token values must never be placed in audit details.
+\clearpage
+\section{Examination schedule realization}
+\begin{figure}[H]\centering
+\resizebox{.86\linewidth}{!}{\begin{tikzpicture}[>=Latex,life/.style={draw=navy,fill=pale,minimum width=35mm,minimum height=9mm,align=center,font=\small}]
+\seqhead{Exam Cell}{Planning page}{Exam service}{Repository / DB}
+\msg{0}{4}{-1}{Choose course and slot}
+\msg{4}{8}{-2}{Create schedule}
+\msg{8}{12}{-3}{Lock and load context}
+\ret{12}{8}{-4}{Room, roster, overlaps}
+\node[draw,rounded corners,fill=pale,font=\small,align=center] at (8,-4.8){Date / time / capacity\\and conflict checks};
+\msg{8}{12}{-5.8}{Save schedule + audit}
+\ret{8}{4}{-6.8}{Validated schedule}
+\ret{4}{0}{-7.8}{Display state}
+\end{tikzpicture}}
+\caption{Schedule request sequence; service checks room and student conflicts.}
+\end{figure}
+A room booking is invalid if an overlapping scheduled examination already uses that room. A student clash is detected when overlapping schedules draw from intersecting enrolled student sets. Adjacent slots that do not overlap are permitted if other conditions hold. Publication is separate from schedule creation.
+
+\begin{table}[H]\centering\caption{Scheduling outcomes}
+\begin{tabularx}{\linewidth}{p{.42\linewidth}Y}\toprule
+Condition & Response\\\midrule
+Course already scheduled for exam & Reject duplicate schedule.\\
+Room capacity less than roster size & Reject and report required/available capacity.\\
+Date outside exam window or invalid time range & Reject without persistence.\\
+Overlap with same room or enrolled students & Reject conflict.\\
+Valid complete timetable & Permit an authorized publication transition.\\
+\bottomrule\end{tabularx}\end{table}
+\clearpage
+\section{Eligibility and hall-ticket realization}
+\begin{figure}[H]\centering
+\resizebox{.86\linewidth}{!}{\begin{tikzpicture}[>=Latex,life/.style={draw=navy,fill=pale,minimum width=35mm,minimum height=9mm,align=center,font=\small}]
+\seqhead{Exam Cell}{Eligibility page}{Eligibility service}{Repository / DB}
+\msg{0}{4}{-1}{Select student / schedule}
+\msg{4}{8}{-2}{Evidence and rule context}
+\msg{8}{12}{-3}{Read rule and enrollment}
+\ret{12}{8}{-4}{Rule + academic context}
+\node[draw,rounded corners,fill=pale,font=\small,align=center] at (8,-4.8){Evaluate required criteria};
+\msg{8}{12}{-5.8}{Save decision + reason}
+\ret{8}{4}{-6.8}{Eligibility decision}
+\ret{4}{0}{-7.8}{Eligible / ineligible}
+\end{tikzpicture}}
+\caption{Eligibility evaluation sequence for a student-schedule pair.}
+\end{figure}
+\subsection{Ticket issuance}
+An authorized actor selects the student and exam, the service identifies eligible schedules, and a ticket header plus item records are created when the issue request is valid. A student retrieves the issued ticket using an authorized request. Document generation occurs from existing authorized records; the client does not supply arbitrary ticket contents.
+\begin{figure}[H]\centering
+\resizebox{.9\linewidth}{!}{\begin{tikzpicture}[>=Latex,b/.style={draw=navy,rounded corners,fill=pale,minimum width=36mm,minimum height=11mm,align=center,font=\small}]
+\node[b](e) at (0,0){Eligibility records};
+\node[b](g) at (4,0){Ticket service};
+\node[b](t) at (8,0){Ticket + items};
+\node[b](p) at (12,0){Authorized PDF};
+\draw[-{Latex},thick](e)--(g);\draw[-{Latex},thick](g)--(t);\draw[-{Latex},thick](t)--(p);
+\end{tikzpicture}}
+\caption{Hall-ticket dependency path from validated eligibility to document output.}
+\end{figure}
+A missing required eligibility result or lack of eligible schedules cannot be treated as a successful ticket generation. An issued ticket protects dependent evaluation records until a permitted correction path is taken.
+\clearpage
+\section{Marks entry and submission realization}
+\begin{figure}[H]\centering
+\resizebox{.86\linewidth}{!}{\begin{tikzpicture}[>=Latex,life/.style={draw=navy,fill=pale,minimum width=35mm,minimum height=9mm,align=center,font=\small}]
+\seqhead{Faculty}{Marks page}{Assessment service}{Repository / DB}
+\msg{0}{4}{-1}{Select assigned course}
+\msg{4}{8}{-2}{Bulk marks request}
+\msg{8}{12}{-3}{Load component / roster}
+\ret{12}{8}{-4}{Assignment and state}
+\node[draw,rounded corners,fill=pale,font=\small,align=center] at (8,-4.8){Check range / status\\and allowed revision};
+\msg{8}{12}{-5.8}{Save valid draft}
+\ret{8}{4}{-6.8}{Saved marks}
+\ret{4}{0}{-7.8}{Draft ready / errors}
+\end{tikzpicture}}
+\caption{Faculty marks entry sequence with course assignment and roster validation.}
+\end{figure}
+\subsection{Submission and review}
+Submission is permitted only for complete valid marks. After submission, direct editing is restricted. Examination administrators review and approve or return; return requires a reason. A returned record may be corrected under the allowed workflow. This is separate from student-initiated revaluation, which is not implemented.
+\begin{figure}[H]\centering
+\resizebox{.91\linewidth}{!}{\begin{tikzpicture}[>=Latex,b/.style={draw=navy,rounded corners,fill=pale,minimum width=31mm,minimum height=10mm,align=center,font=\small}]
+\node[b](d) at (0,0){Editable draft};
+\node[b](s) at (4,0){Submitted};
+\node[b](a) at (8,0){Approved};
+\node[b](r) at (4,-2.1){Returned};
+\draw[-{Latex},thick](d)--node[above]{complete}(s);
+\draw[-{Latex},thick](s)--node[above]{approve}(a);
+\draw[-{Latex},thick](s)--node[right]{return}(r);
+\draw[-{Latex},thick](r)-|node[below,pos=.23]{correct}(d);
+\end{tikzpicture}}
+\caption{Conceptual marks-submission state transitions.}
+\end{figure}
+\clearpage
+\section{Grade calculation and result publication realization}
+\begin{figure}[H]\centering
+\resizebox{.86\linewidth}{!}{\begin{tikzpicture}[>=Latex,life/.style={draw=navy,fill=pale,minimum width=35mm,minimum height=9mm,align=center,font=\small}]
+\seqhead{Exam Cell}{Result page}{Result service}{Repository / DB}
+\msg{0}{4}{-1}{Select scheme and student}
+\msg{4}{8}{-2}{Calculate result}
+\msg{8}{12}{-3}{Load approved assessment}
+\ret{12}{8}{-4}{Credits, bands, marks}
+\node[draw,rounded corners,fill=pale,font=\small,align=center] at (8,-4.8){Complete weightage\\grade and SGPA};
+\msg{8}{12}{-5.8}{Save draft + courses}
+\ret{8}{4}{-6.8}{Result detail}
+\ret{4}{0}{-7.8}{Reviewable draft}
+\end{tikzpicture}}
+\caption{Calculation sequence for a selected student and examination.}
+\end{figure}
+\begin{figure}[H]\centering
+\resizebox{.95\linewidth}{!}{\begin{tikzpicture}[>=Latex,b/.style={draw=navy,rounded corners,fill=pale,minimum width=28mm,minimum height=10mm,align=center,font=\small}]
+\node[b](d) at (0,0){DRAFT};
+\node[b](s) at (3.5,0){UNDER REVIEW};
+\node[b](a) at (7,0){APPROVED};
+\node[b](p) at (10.5,0){PUBLISHED};
+\node[b](r) at (3.5,-1.9){RETURNED};
+\draw[-{Latex},thick](d)--(s);\draw[-{Latex},thick](s)--(a);\draw[-{Latex},thick](a)--(p);
+\draw[-{Latex},thick](s)--(r);\draw[-{Latex},thick](r)-|(d);
+\end{tikzpicture}}
+\caption{Result lifecycle and controlled return/recalculation path.}
+\end{figure}
+The student-facing endpoint filters published results and ownership. Direct publication from draft and recalculation of already published results are rejected by tested guards.
+\clearpage
+\section{End-to-end activity model}
+\begin{figure}[H]\centering
+\resizebox{.93\linewidth}{!}{\begin{tikzpicture}[>=Latex,
+b/.style={draw=navy,rounded corners,fill=pale,minimum height=10mm,text width=63mm,align=center,font=\small},
+q/.style={draw=navy,diamond,aspect=2.3,fill=yellow!12,text width=22mm,align=center,inner sep=1pt,font=\small},
+a/.style={-{Latex},thick}]
+\node[b](m) at (0,0){Configure master data and assignments};
+\node[b](e) at (0,-1.5){Create exam and publish valid timetable};
+\node[b](el) at (0,-3){Evaluate eligibility};
+\node[q](ok) at (0,-4.7){Eligible?};
+\node[b,text width=34mm](hold) at (-5,-6.3){Show ineligibility reason};
+\node[b](h) at (0,-6.3){Issue eligible hall-ticket items};
+\node[b](f) at (0,-7.8){Enter marks and submit complete component};
+\node[q](rr) at (0,-9.6){Review approved?};
+\node[b,text width=35mm](ret) at (5,-9.5){Return with remarks};
+\node[b](g) at (0,-11.4){Calculate grade and SGPA};
+\node[b](p) at (0,-12.9){Review and publish approved result};
+\node[b](v) at (0,-14.4){Student retrieves published grade card};
+\draw[a](m)--(e);\draw[a](e)--(el);\draw[a](el)--(ok);
+\draw[a](ok.west)-|node[above,pos=.25]{No}(hold);
+\draw[a](ok)--node[right]{Yes}(h);\draw[a](h)--(f);\draw[a](f)--(rr);
+\draw[a](rr)--node[above]{No}(ret);\draw[a](ret.north)|-(f.east);
+\draw[a](rr)--node[right]{Yes}(g);\draw[a](g)--(p);\draw[a](p)--(v);
+\end{tikzpicture}}
+\caption{Conceptual demonstration path from examination setup to student result.}
+\end{figure}
+This diagram represents the normal demonstration path. Actual eligibility is per scheduled subject and the assessment module follows its own enrollment and assignment rules. Accordingly, the eligibility decision is not presented as proof of a new database constraint linking every mark to a hall ticket.

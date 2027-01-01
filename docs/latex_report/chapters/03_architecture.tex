@@ -1,0 +1,93 @@
+\chapter{System Architecture and Design}
+\section{System context and actors}
+\begin{figure}[H]\centering
+\resizebox{.96\linewidth}{!}{\begin{tikzpicture}[>=Latex,
+u/.style={draw=navy,ellipse,fill=pale,minimum width=48mm,minimum height=10mm,align=center,font=\small},
+a/.style={font=\small\bfseries,align=center}]
+\draw[rounded corners,thick,navy](-3.5,-4.3) rectangle (6.9,4.4);
+\node[font=\bfseries] at (1.7,4.05){Examinations and Grading ERP};
+\newcommand{\actor}[3]{\begin{scope}[shift={(#1,#2)}]\draw[thick] (0,.65) circle (.25);\draw[thick](0,.4)--(0,-.3) (-.5,.17)--(.5,.17) (0,-.3)--(-.36,-.88) (0,-.3)--(.36,-.88);\node[a] at (0,-1.25){#3};\end{scope}}
+\actor{-5.3}{2.9}{Admin}\actor{-5.3}{-.6}{Exam Cell}
+\actor{8.7}{1.8}{Faculty}\actor{8.7}{-2.2}{Student}
+\node[u](u1) at (-.8,3.1){Users / academic data};
+\node[u](u2) at (4.1,3.1){Exam configuration};
+\node[u](u3) at (-.8,1.7){Scheduling / eligibility};
+\node[u](u4) at (4.1,1.7){Marks entry / submit};
+\node[u](u5) at (-.8,.25){Hall-ticket issuance};
+\node[u](u6) at (4.1,.25){Review / calculation};
+\node[u](u7) at (-.8,-1.2){Publish / reports};
+\node[u](u8) at (4.1,-1.2){Own timetable / ticket};
+\node[u](u9) at (4.1,-2.7){Own published result};
+\draw[gray](-4.8,3.0)--(u1);\draw[gray](-4.8,-.45)--(u2);
+\draw[gray](-4.8,-.45)--(u3);\draw[gray](-4.8,-.45)--(u5);
+\draw[gray](-4.8,-.45)--(u6);\draw[gray](-4.8,-.45)--(u7);
+\draw[gray](8.2,1.95)--(u4);
+\draw[gray](8.2,-2.05)--(u8);\draw[gray](8.2,-2.05)--(u9);
+\end{tikzpicture}}
+\caption{Implemented use-case context with the four actual application actors.}
+\end{figure}
+The use-case context intentionally excludes question-paper approval and student-initiated revaluation because neither workflow is established in the demonstration. Those requirements are retained in the planned scope and traceability. Authentication is a common precondition for protected user goals.
+\section{Architectural approach}
+The browser is a client of a REST API. The API applies authentication dependencies, validates input schemas and delegates business decisions to services. Repositories organize data access and the SQLAlchemy ORM maps persistent objects to PostgreSQL. Alembic applies versioned migrations rather than relying on manual table construction at runtime.
+
+\clearpage
+\section{Layered component architecture}
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[>=Latex,b/.style={draw=navy,rounded corners,fill=pale,minimum width=35mm,minimum height=13mm,align=center,font=\small}]
+\node[b](ui) at (0,0){React frontend\\TypeScript / Vite};
+\node[b](rt) at (4,0){FastAPI routers\\Pydantic schemas};
+\node[b](sv) at (8,0){Domain services\\Business rules};
+\node[b](rp) at (12,0){Repositories\\SQLAlchemy};
+\node[b](db) at (12,-3){PostgreSQL\\Relational data};
+\node[b](au) at (4,-3){Authentication\\RBAC / JWT};
+\node[b](pdf) at (8,-3){PDF / CSV\\Documents};
+\node[b](mig) at (12,-5.5){Alembic\\Migration};
+\draw[-{Latex},thick](ui)--(rt);
+\draw[-{Latex},thick](rt)--(sv);
+\draw[-{Latex},thick](sv)--(rp);
+\draw[-{Latex},thick](rp)--(db);
+\draw[-{Latex},thick](rt)--(au);
+\draw[-{Latex},thick](sv)--(pdf);
+\draw[-{Latex},thick](mig)--(db);
+\end{tikzpicture}}
+\caption{Logical components and principal dependency directions.}
+\end{figure}
+\begin{table}[H]\centering\caption{Responsibility of the implementation layers}
+\begin{tabularx}{\linewidth}{p{.23\linewidth}Y}\toprule
+Layer & Responsibility\\\midrule
+Frontend & Render user-specific screens, call the API, handle form state and request feedback.\\
+Router / schema & Define endpoint contracts, protect access and validate/serialize data.\\
+Service & Coordinate transactions, validate domain conditions and control workflow transitions.\\
+Repository & Query relevant ORM entities and support persistence and lookups.\\
+Database & Persist records, enforce relationships and constraints, support indexed queries.\\
+Document output & Transform authorized existing records into printable PDF or CSV responses.\\
+\bottomrule\end{tabularx}\end{table}
+This separation limits the coupling between the visual interface and data schema. It also creates convenient seams for API and domain tests. The frontend does not become the authority for grades or permissions.
+
+\clearpage
+\section{Implementation structure and design choices}
+\begin{table}[H]\centering\caption{Project source structure}
+\begin{tabularx}{\linewidth}{p{.38\linewidth}Y}\toprule
+Path & Purpose\\\midrule
+\texttt{backend/app/config/} & Environment-backed application settings.\\
+\texttt{backend/app/database/} & Declarative base, engine and session lifecycle.\\
+\texttt{backend/app/models/} & Domain ORM models grouped by area.\\
+\texttt{backend/app/schemas/} & API input and response models.\\
+\texttt{backend/app/repositories/} & Query and persistence responsibilities.\\
+\texttt{backend/app/services/} & Business rules and workflow transitions.\\
+\texttt{backend/app/routers/} & HTTP routes and authorization dependencies.\\
+\texttt{backend/app/security/} & Password, tokens, roles and authentication dependencies.\\
+\texttt{backend/alembic/} & Versioned migration scripts.\\
+\texttt{backend/tests/} & pytest unit and integration/API tests.\\
+\texttt{frontend/src/pages/} & Role-specific React screens.\\
+\texttt{frontend/src/components/} & Reusable panels, tables, forms and document views.\\
+\texttt{frontend/src/api/} & Shared API client and error handling.\\
+\texttt{docs/} & ERD, SQL, prompts, screenshots, tests and release evidence.\\
+\bottomrule\end{tabularx}\end{table}
+\section{Entity, boundary and control mapping}
+Entity classes are the persistent domain records such as User, Examination, StudentMark and StudentResult. Boundary objects include React pages, forms, grade-card views and FastAPI request/response contracts. Control responsibilities are distributed across authentication dependencies and domain services. Repositories act as persistence collaborators, not user-facing use cases.
+\section{Error and state propagation}
+A failed authorization check returns a protected HTTP error. A rejected domain operation should explain the relevant constraint without returning internal secrets. Successful state transitions persist the intended changes and then return a representation of the record. The UI represents server state and reloads data after successful mutations.
+
+
+For the implementation interface evidence, see Appendix~\ref{app:evidence}, Sections~\ref{evidence:setup} and \ref{evidence:dashboards}.

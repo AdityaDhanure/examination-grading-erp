@@ -1,0 +1,82 @@
+\chapter{Implementation Screenshots and Evidence}\label{app:evidence}
+The inventory follows the 30 PNG filenames supplied by the author in \texttt{docs/screenshots/}. Number 05 was absent from the directory listing. Only reviewed files present in \texttt{screenshots/} are included; filenames alone establish neither visual content nor a passed test.
+\textbf{Privacy and scope.} Remove passwords, JWT bearer tokens, reset credentials, private personal details and sensitive audit values before copying any images. Interface captures and executed test evidence serve different purposes. Actual opened hall-ticket and grade-card PDFs can be added separately; they were not named in the inventory.
+\newcommand{\shotrow}[2]{\texttt{\detokenize{#1}} & \IfFileExists{screenshots/#1}{\hyperref[fig:shot:#1]{Included}}{Awaiting image} & #2\\}
+\begingroup\small\renewcommand{\arraystretch}{.98}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.52\linewidth}>{\raggedright\arraybackslash}p{.16\linewidth}>{\raggedright\arraybackslash}p{.25\linewidth}}
+\caption{Inventory of 30 developer-supplied screenshot filenames}\\
+\toprule Original filename & Availability & Evidence group\\\midrule\endfirsthead
+\toprule Original filename & Availability & Evidence group\\\midrule\endhead\bottomrule\endfoot
+\shotrow{01_fastapi_swagger_ui.png}{Development}
+\shotrow{02_initial_frontend.png}{Development}
+\shotrow{03_backend_startup.png}{Development}
+\shotrow{04_frontend_build_and_lint.png}{Development}
+\shotrow{06_github_initial_repository.png}{Development}
+\shotrow{07_updated_frontend.png}{Development}
+\shotrow{08_github_database_foundation.png}{Development}
+\shotrow{09_Docs_roles_api.png}{API security}
+\shotrow{10_Docs_authentication_login_api.png}{API security}
+\shotrow{11_Docs_Auth_Me_api.png}{API security}
+\shotrow{12_Docs_users_api.png}{API security}
+\shotrow{13_Docs_auth_401_error_api.png}{API security}
+\shotrow{14_Docs_student_login_api.png}{API security}
+\shotrow{15_Docs_permission_denied_api.png}{API security}
+\shotrow{16_FE_Student_Dashboard.png}{Workspaces}
+\shotrow{17_FE_Login_Screen.png}{Workspaces}
+\shotrow{18_FE_Admin_Dashboard.png}{Workspaces}
+\shotrow{19_FE_Academic_Screen.png}{Core workflows}
+\shotrow{20_FE_Examination_Screen.png}{Core workflows}
+\shotrow{21_FE_Eligibility_Screen.png}{Core workflows}
+\shotrow{22_FE_Hall_Tickets_Screen.png}{Core workflows}
+\shotrow{23_FE_Assesement_Screen.png}{Core workflows}
+\shotrow{24_FE_Marks_Review_Screen.png}{Core workflows}
+\shotrow{25_FE_Grading_Scheme_Screen.png}{Core workflows}
+\shotrow{26_FE_Results_Screen.png}{Core workflows}
+\shotrow{27_FE_Reports_Analytics_Screen.png}{Reporting / admin}
+\shotrow{28_FE_Audit_logs_Screen.png}{Reporting / admin}
+\shotrow{29_FE_User_Management_Screen.png}{Reporting / admin}
+\shotrow{30_FE_My_Profile_Screen.png}{Reporting / admin}
+\shotrow{31_FE_Admin_Password_Reset_Screen.png}{Reporting / admin}
+\end{longtable}\endgroup
+\clearpage
+\section{Development setup and source control}\label{evidence:setup}
+Early implementation captures document the development environment, initial client, API documentation, build tooling and Git history. They complement the environment and migration evidence described in Chapters 3, 4, 10 and 11.
+\shot{01_fastapi_swagger_ui.png}{Initial FastAPI Swagger documentation}{The interactive API documentation is the entry point for inspecting available routes and request/response schemas during development.}
+\shot{02_initial_frontend.png}{Initial React frontend}{The initial user interface establishes the client-side foundation before examination modules and role-specific workspaces were added.}
+\shot{03_backend_startup.png}{Backend application startup}{The local startup capture documents the backend runtime and is distinct from a database migration or automated test result.}
+\shot{04_frontend_build_and_lint.png}{Early frontend build and lint verification}{The screenshot belongs to the initial development milestone. The separate final build and lint outputs are recorded in Chapter 8.}
+\shot{06_github_initial_repository.png}{Initial GitHub repository}{Git history and repository structure support traceability of the initial FastAPI and React setup.}
+\shot{07_updated_frontend.png}{Updated frontend after database foundation}{This capture records an intermediate interface milestone before the completed module screens.}
+\shot{08_github_database_foundation.png}{GitHub database foundation milestone}{The database foundation milestone is associated with configuration, SQLAlchemy entities, Alembic migrations and generated schema documentation.}
+\section{Authentication and authorization API evidence}\label{evidence:auth}
+These screenshots document API-level checks using interactive documentation. Access-token issuance, identity lookup, role restrictions and user administration are explained in Chapter 7. The screenshot descriptions identify the intended operation; the HTTP behavior and automated verification are recorded in Chapter 8.
+\shot{09_Docs_roles_api.png}{Roles API}{The roles endpoint supports administrative visibility of configured roles, including administrator, examination cell, faculty and student.}
+\shot{10_Docs_authentication_login_api.png}{Authentication login API}{Login is the credential-validation entry point that produces an access token for an authenticated request. Remove the submitted password and any returned token before including this screenshot.}
+\shot{11_Docs_Auth_Me_api.png}{Authenticated profile API}{The profile endpoint resolves the active user and role through authentication. Redact bearer credentials and identifying personal information.}
+\shot{12_Docs_users_api.png}{User management API}{User-list operations are restricted to authorized administration. Redact personal account identifiers when necessary.}
+\shot{13_Docs_auth_401_error_api.png}{Unauthorized authentication response (HTTP 401)}{This negative API scenario concerns a missing, invalid or expired authentication context. Compare with the authentication test scenarios in Chapter 8.}
+\shot{14_Docs_student_login_api.png}{Student login API}{This operation demonstrates the student authentication path. The role returned by authentication is used to determine the appropriate frontend workspace. Redact credentials and tokens.}
+\shot{15_Docs_permission_denied_api.png}{Permission-denied API response}{This negative scenario concerns a role without permission to access a protected operation. It complements the distinction between authentication failure and authorization denial.}
+\section{Role-specific frontend workspaces}\label{evidence:dashboards}
+The interface separates the student and administrative experiences while using a common login mechanism. The API authorization rules remain the authority; visible navigation alone does not enforce access.
+\shot{16_FE_Student_Dashboard.png}{Student dashboard}{The student workspace provides access to student-specific published information, eligibility, hall tickets and results according to the available records.}
+\shot{17_FE_Login_Screen.png}{ERP login screen}{This is the user-facing authentication entry point shared by the supported roles.}
+\shot{18_FE_Admin_Dashboard.png}{Administrator dashboard}{The administrator workspace provides navigation for academic, examination, user management and monitoring operations.}
+\section{Core examination and grading workflows}\label{evidence:workflows}
+These eight interface captures are associated with the examination lifecycle described in Chapters 5--7. They record the presence of module screens; completeness of the underlying business rules is established separately through the implemented scope and tests.
+\shot{19_FE_Academic_Screen.png}{Academic master data}{Academic records connect departments, programmes, courses, terms, students, faculty, enrollments and teaching assignments to the exam workflow.}
+\shot{20_FE_Examination_Screen.png}{Examination planning and scheduling}{The examination module manages the exam context and scheduling workflow, with room-capacity and schedule-conflict constraints enforced by the backend.}
+\shot{21_FE_Eligibility_Screen.png}{Eligibility management}{Eligibility rules and individual evaluation determine which scheduled examination subjects can be included on a student's hall ticket.}
+\shot{22_FE_Hall_Tickets_Screen.png}{Hall-ticket management}{The hall-ticket management workspace is the administrative entry point for generation, status and authorized document access. This screen alone does not establish that a downloaded PDF opens correctly.}
+\shot{23_FE_Assesement_Screen.png}{Assessment component management}{Assessment components define marks and weightage for the relevant examination and course. Faculty assignment and submission-state rules control marks entry.}
+\shot{24_FE_Marks_Review_Screen.png}{Marks review and approval}{The review workspace supports checking and approval or return of submitted marks, subject to authorization and workflow state.}
+\shot{25_FE_Grading_Scheme_Screen.png}{Grading scheme configuration}{Grading scheme bands provide the mapping from percentage to letter grade and grade point. Coverage and non-overlap constraints are verified independently.}
+\shot{26_FE_Results_Screen.png}{Result calculation and management}{The result workspace supports the calculation, review, approval and publication workflow. It is not, by itself, a capture of a downloaded grade card.}
+\section{Reporting, auditing and account administration}\label{evidence:admin}
+These interface captures relate to the final reporting and administrative controls. Where visible personal details or sensitive audit data are present, redact them before including the image.
+\shot{27_FE_Reports_Analytics_Screen.png}{Reports and analytics}{Operational statistics and report views provide summaries of the implemented academic and examination data.}
+\shot{28_FE_Audit_logs_Screen.png}{Audit-log screen}{The audit interface supports authorized review of recorded system actions. Audit event data should not expose passwords or raw tokens.}
+\shot{29_FE_User_Management_Screen.png}{User management screen}{The user-management interface supports administrative account operations using the implemented role and account-status controls.}
+\shot{30_FE_My_Profile_Screen.png}{My profile screen}{The profile interface presents the authenticated user's account information. Redact any personal email address or identifiers that should remain private.}
+\shot{31_FE_Admin_Password_Reset_Screen.png}{Administrator password-reset screen}{This interface relates to administrative account recovery. Any password, reset value or sensitive account information must be obscured in evidence provided for submission.}
+\input{evidence/extra_screenshots.tex}

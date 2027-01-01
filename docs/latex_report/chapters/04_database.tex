@@ -1,0 +1,252 @@
+\chapter{Database Foundation and Logical Data Dictionary}
+\section{Schema design and migration evidence}
+The initial database migration revision 9b079386c1ac created the complete relational foundation for the ERP. Before the migration, the inspected schema contained only the Alembic version table. After upgrade, the inspector found 26 physical tables, including exactly 25 application tables. The subsequent Alembic check reported no new upgrade operations. A direct PostgreSQL catalog query independently confirmed the constraint counts shown below.
+
+
+\begin{table}[H]\centering\caption{Recorded database foundation verification}
+\begin{tabularx}{\linewidth}{p{.62\linewidth}Y}
+\toprule Measure & Observed initial schema\\\midrule
+Application tables & 25\\
+Physical tables (including alembic\_version) & 26\\
+Primary-key constraints & 25\\
+Foreign-key constraints & 50\\
+Unique constraints & 29\\
+Check constraints & 36\\
+Explicit migration indexes & 36\\
+Total public-schema indexes (including constraint and Alembic indexes) & 91\\
+\bottomrule\end{tabularx}\end{table}
+
+The migration uses primary-key uniqueness and foreign-key relationships for reference integrity. Check constraints protect local invariants, such as date/time ranges, mark status and nonnegative values. Composite uniqueness constraints prevent duplicate enrollment/schedule/mark/result relationships. Explicit indexes support common query paths. PostgreSQL indexes that back primary-key and unique constraints are distinct from explicitly created indexes; this explains why the total physical index count exceeds the explicit migration index count.
+
+
+The following logical data dictionary names all 25 initial application tables. Selected column and foreign-key counts are taken from the recorded schema inspection; where a count was not visible in the supplied inspection, the DDL is the authority. Dependency diagrams show representative relationships rather than every individual constraint. The complete physical design is maintained in docs/database/initial\_migration.sql and docs/diagrams/database\_erd.puml.
+
+
+\clearpage
+\section{Identity and audit}
+\begin{figure}[H]\centering\resizebox{.95\linewidth}{!}{\begin{tikzpicture}[>=Latex,e/.style={draw=navy,rounded corners,fill=pale,minimum width=34mm,minimum height=9mm,align=center,font=\small}]
+\node[e](r) at (0,0){roles};
+\node[e](u) at (5,0){users};
+\node[e](a) at (10,0){audit\_logs};
+\draw[-{Latex},thick,gray] (u)--(r);
+\draw[-{Latex},thick,gray] (a)--(u);
+\end{tikzpicture}}\caption{Representative logical dependencies: Identity and audit. Arrows refer towards referenced records.}\end{figure}
+
+\begin{table}[H]\centering\caption{Data dictionary: Identity and audit}
+\begin{tabularx}{\linewidth}{p{.28\linewidth}p{.08\linewidth}p{.08\linewidth}Y}
+\toprule Table & Cols. & FKs & Purpose and selected fields\\\midrule
+roles & 6 & 0 & Unique role code and name; semantic role rather than fixed numeric identifier.\\
+users & 9 & 1 & User identifies the role by foreign key; email unique; password\_hash, activation and last-login fields.\\
+audit\_logs & 7 & 1 & Optional actor user, action, entity type/id, JSONB details and created\_at; actor can be set null on deletion.\\
+\bottomrule\end{tabularx}\end{table}
+
+\subsection*{Design rationale}
+The role ID sequence may contain gaps after rolled-back inserts. The application uses the role code, not an assumed numeric role ID. Audit details must not contain password or JWT values. Timestamp fields and active status are important for account control.
+
+
+\subsection*{Validation responsibilities}
+Identity verification uses Argon2id hashing, JWT validation and an active-user lookup. The initial admin seed creates roles and a single administrator in one transaction; failed password validation rolls back pending writes. The verification script checks role codes, uniqueness and the format of stored hashes.
+
+
+\clearpage
+\section{Academic master data and people}
+\begin{figure}[H]\centering\resizebox{.95\linewidth}{!}{\begin{tikzpicture}[>=Latex,e/.style={draw=navy,rounded corners,fill=pale,minimum width=34mm,minimum height=9mm,align=center,font=\small}]
+\node[e](dep) at (0,0){departments};
+\node[e](prog) at (5,0){programmes};
+\node[e](cou) at (10,0){courses};
+\node[e](user) at (0,-2.3){users};
+\node[e](stu) at (5,-2.3){students};
+\node[e](fac) at (10,-2.3){faculty};
+\draw[-{Latex},thick,gray] (prog)--(dep);
+\draw[-{Latex},thick,gray] (cou)--(prog);
+\draw[-{Latex},thick,gray] (stu)--(prog);
+\draw[-{Latex},thick,gray] (stu)--(user);
+\draw[-{Latex},thick,gray] (fac)--(user);
+\draw[-{Latex},thick,gray] (fac)--(dep);
+\end{tikzpicture}}\caption{Representative logical dependencies: Academic master data and people. Arrows refer towards referenced records.}\end{figure}
+
+\begin{table}[H]\centering\caption{Data dictionary: Academic master data and people}
+\begin{tabularx}{\linewidth}{p{.28\linewidth}p{.08\linewidth}p{.08\linewidth}Y}
+\toprule Table & Cols. & FKs & Purpose and selected fields\\\midrule
+departments & 6 & 0 & Unique department code and name; activation and timestamps.\\
+programmes & 8 & 1 & Department reference and duration in semesters; programme context of courses and students.\\
+academic\_terms & 8 & 0 & Academic year and term number, date range and active flag; year/term uniqueness.\\
+courses & 10 & 1 & Programme reference, course code/name, credits, semester and course type.\\
+students & See DDL & See DDL & User and programme relationships; registration number, roll number, admission year, current semester and activation.\\
+faculty & 8 & 2 & User and department relationships; employee code, designation and activation.\\
+\bottomrule\end{tabularx}\end{table}
+
+\subsection*{Design rationale}
+Master data is referenced by transactional entities and should not be deleted without checking dependent records. The department and programme hierarchy supports consistent joins and filtering; student and faculty profiles link to a user account.
+
+
+\subsection*{Validation responsibilities}
+An account alone is not sufficient to authorize course-specific functionality. Faculty must also have a valid profile and teaching assignment; each student must be tied to the appropriate academic context. Terms define the period used for scheduling and assessments.
+
+
+\clearpage
+\section{Enrolments and examination planning}
+\begin{figure}[H]\centering\resizebox{.95\linewidth}{!}{\begin{tikzpicture}[>=Latex,e/.style={draw=navy,rounded corners,fill=pale,minimum width=34mm,minimum height=9mm,align=center,font=\small}]
+\node[e](s) at (0,0){students};
+\node[e](ce) at (5,0){course\_enrollments};
+\node[e](c) at (10,0){courses};
+\node[e](t) at (0,-2.5){academic\_terms};
+\node[e](e) at (5,-2.5){examinations};
+\node[e](es) at (10,-2.5){examination\_schedules};
+\node[e](r) at (10,-4.5){examination\_rooms};
+\node[e](fa) at (5,-4.5){faculty\_assignments};
+\draw[-{Latex},thick,gray] (ce)--(s);
+\draw[-{Latex},thick,gray] (ce)--(c);
+\draw[-{Latex},thick,gray] (ce)--(t);
+\draw[-{Latex},thick,gray] (e)--(t);
+\draw[-{Latex},thick,gray] (es)--(e);
+\draw[-{Latex},thick,gray] (es)--(c);
+\draw[-{Latex},thick,gray] (es)--(r);
+\draw[-{Latex},thick,gray] (fa)--(c);
+\draw[-{Latex},thick,gray] (fa)--(t);
+\end{tikzpicture}}\caption{Representative logical dependencies: Enrolments and examination planning. Arrows refer towards referenced records.}\end{figure}
+
+\begin{table}[H]\centering\caption{Data dictionary: Enrolments and examination planning}
+\begin{tabularx}{\linewidth}{p{.28\linewidth}p{.08\linewidth}p{.08\linewidth}Y}
+\toprule Table & Cols. & FKs & Purpose and selected fields\\\midrule
+course\_enrollments & 7 & 3 & Student/course/academic term relationships and enrollment status.\\
+faculty\_assignments & 7 & 3 & Faculty/course/academic term links and active flag.\\
+examination\_rooms & 7 & 0 & Room code, building, capacity and activation.\\
+examinations & 11 & 2 & Academic term and creator; code, name, exam type, dates and workflow status.\\
+examination\_schedules & 10 & 3 & Examination/course/room references, local date and start/end times, status.\\
+\bottomrule\end{tabularx}\end{table}
+
+\subsection*{Design rationale}
+The enrolment relationships provide the roster used in capacity and student timetable conflict checks. Faculty assignments determine which course marks an authorized faculty account may manage. The initial schema links examination schedules to a specific exam, course and room.
+
+
+\subsection*{Validation responsibilities}
+The examination service rejects dates outside the exam period, inactive rooms/courses, insufficient capacity and overlapping schedules. Published timetable modification is restricted; controlled reopening must account for downstream dependent records.
+
+
+\clearpage
+\section{Eligibility and hall tickets}
+\begin{figure}[H]\centering\resizebox{.95\linewidth}{!}{\begin{tikzpicture}[>=Latex,e/.style={draw=navy,rounded corners,fill=pale,minimum width=34mm,minimum height=9mm,align=center,font=\small}]
+\node[e](e) at (0,0){examinations};
+\node[e](ru) at (5,0){eligibility\_rules};
+\node[e](el) at (10,0){student\_eligibility};
+\node[e](sch) at (0,-2.4){examination\_schedules};
+\node[e](ht) at (5,-2.4){hall\_tickets};
+\node[e](it) at (10,-2.4){hall\_ticket\_items};
+\draw[-{Latex},thick,gray] (ru)--(e);
+\draw[-{Latex},thick,gray] (el)--(ru);
+\draw[-{Latex},thick,gray] (el)--(sch);
+\draw[-{Latex},thick,gray] (ht)--(e);
+\draw[-{Latex},thick,gray] (it)--(ht);
+\draw[-{Latex},thick,gray] (it)--(el);
+\draw[-{Latex},thick,gray] (it)--(sch);
+\end{tikzpicture}}\caption{Representative logical dependencies: Eligibility and hall tickets. Arrows refer towards referenced records.}\end{figure}
+
+\begin{table}[H]\centering\caption{Data dictionary: Eligibility and hall tickets}
+\begin{tabularx}{\linewidth}{p{.28\linewidth}p{.08\linewidth}p{.08\linewidth}Y}
+\toprule Table & Cols. & FKs & Purpose and selected fields\\\midrule
+eligibility\_rules & 9 & 2 & Rule configuration associated with examination context and an authorized creator.\\
+student\_eligibility & 13 & 4 & Student, schedule, rule and evaluating user; supplied attendance, fee and registration values; decision and reason.\\
+hall\_tickets & 9 & 3 & Student/examination and issuing-user context; ticket identity and lifecycle.\\
+hall\_ticket\_items & 4 & 3 & Relates the ticket, schedule and eligibility record.\\
+\bottomrule\end{tabularx}\end{table}
+
+\subsection*{Design rationale}
+The eligibility record is evaluated per student and schedule rather than using one blanket Boolean for an entire term. This permits partially eligible hall tickets while preserving the reason associated with each rejected schedule.
+
+
+\subsection*{Validation responsibilities}
+The eligibility service rejects invalid rule context and protects existing evaluations/tickets from unsafe modification. The hall-ticket item points to the relevant schedule and decision. Issued and revoked ticket behavior is controlled through service checks.
+
+
+\clearpage
+\section{Assessment and marks}
+\begin{figure}[H]\centering\resizebox{.95\linewidth}{!}{\begin{tikzpicture}[>=Latex,e/.style={draw=navy,rounded corners,fill=pale,minimum width=34mm,minimum height=9mm,align=center,font=\small}]
+\node[e](e) at (0,0){examinations};
+\node[e](ac) at (5,0){assessment\_components};
+\node[e](c) at (10,0){courses};
+\node[e](sm) at (0,-2.3){student\_marks};
+\node[e](st) at (10,-2.3){students};
+\node[e](ms) at (5,-2.3){marks\_submissions};
+\draw[-{Latex},thick,gray] (ac)--(e);
+\draw[-{Latex},thick,gray] (ac)--(c);
+\draw[-{Latex},thick,gray] (sm)--(ac);
+\draw[-{Latex},thick,gray] (sm)--(st);
+\draw[-{Latex},thick,gray] (ms)--(ac);
+\end{tikzpicture}}\caption{Representative logical dependencies: Assessment and marks. Arrows refer towards referenced records.}\end{figure}
+
+\begin{table}[H]\centering\caption{Data dictionary: Assessment and marks}
+\begin{tabularx}{\linewidth}{p{.28\linewidth}p{.08\linewidth}p{.08\linewidth}Y}
+\toprule Table & Cols. & FKs & Purpose and selected fields\\\midrule
+assessment\_components & 11 & 2 & Examination and course context; code/name/type, maximum/passing marks and weightage.\\
+student\_marks & 9 & 3 & Component, student and entering user; numeric mark, PRESENT/PENDING/ABSENT status and remarks.\\
+marks\_submissions & 10 & 3 & Assessment submission and reviewer context; workflow, timestamps and review remarks.\\
+\bottomrule\end{tabularx}\end{table}
+
+\subsection*{Design rationale}
+A unique student/component mark prevents multiple competing marks for the same assessment. The nonnegative-present mark constraint and the absent/pending null constraint distinguish absence and unrecorded data from a valid zero mark.
+
+
+\subsection*{Validation responsibilities}
+Maximum marks and overall assessment weightage require cross-record service checks, while submitted/approved marks are locked according to workflow state. Review can return a submission with remarks, allowing a controlled correction rather than direct alteration of approved data.
+
+
+\clearpage
+\section{Grading and result records}
+\begin{figure}[H]\centering\resizebox{.95\linewidth}{!}{\begin{tikzpicture}[>=Latex,e/.style={draw=navy,rounded corners,fill=pale,minimum width=34mm,minimum height=9mm,align=center,font=\small}]
+\node[e](p) at (0,0){programmes};
+\node[e](gs) at (5,0){grading\_schemes};
+\node[e](gb) at (10,0){grade\_bands};
+\node[e](s) at (0,-2.4){students};
+\node[e](sr) at (5,-2.4){student\_results};
+\node[e](cr) at (10,-2.4){course\_results};
+\draw[-{Latex},thick,gray] (gs)--(p);
+\draw[-{Latex},thick,gray] (gb)--(gs);
+\draw[-{Latex},thick,gray] (sr)--(s);
+\draw[-{Latex},thick,gray] (sr)--(gs);
+\draw[-{Latex},thick,gray] (cr)--(sr);
+\draw[-{Latex},thick,gray] (cr)--(gb);
+\end{tikzpicture}}\caption{Representative logical dependencies: Grading and result records. Arrows refer towards referenced records.}\end{figure}
+
+\begin{table}[H]\centering\caption{Data dictionary: Grading and result records}
+\begin{tabularx}{\linewidth}{p{.28\linewidth}p{.08\linewidth}p{.08\linewidth}Y}
+\toprule Table & Cols. & FKs & Purpose and selected fields\\\midrule
+grading\_schemes & 8 & 1 & Programme relationship, code/name, maximum grade point and active status.\\
+grade\_bands & 9 & 1 & Grading scheme reference; letter, range, grade point and passing flag.\\
+student\_results & See DDL & See DDL & Student/examination/scheme; credit totals, SGPA, outcome, status, calculation/approval/publication actors and timestamps.\\
+course\_results & 11 & 3 & A course-level result associated with the student result, course and grade band; percentage, grade, points, credits and outcome.\\
+\bottomrule\end{tabularx}\end{table}
+
+\subsection*{Design rationale}
+Grade bands belong to a specific grading scheme. Validation checks the continuous configured range, avoids gaps and overlapping boundaries and prevents grade points beyond the permitted maximum. Student/course result records store computed values and workflow states.
+
+
+\subsection*{Validation responsibilities}
+The result service calculates using approved complete assessments, credits and configured grade bands. It does not recalculate a published result through a normal draft operation. The SGPA and credit constraints protect negative values and impossible earned-credit totals.
+
+
+\clearpage
+\section{Transactions, integrity and audit trail}
+SQLAlchemy sessions are acquired through a request dependency. The session configuration disables implicit autoflush and avoids expiration on commit in the observed foundation. Services explicitly flush or commit mutations and roll back rejected work. A failed operation should not present a successful state to the frontend. Database exceptions are not substitutes for domain messages: services check meaningful business conditions and constraints supply a final integrity boundary.
+
+
+\begin{table}[H]\centering\caption{Relationship and transaction integrity controls}
+\begin{tabularx}{\linewidth}{p{.36\linewidth}Y}
+\toprule Invariant & Enforcement\\\midrule
+A role is unique & Unique role code/name and service lookup.\\
+No duplicate course schedule in one exam & Composite uniqueness and schedule service validation.\\
+No duplicate student/component mark & Composite uniqueness plus domain validation.\\
+Valid ranges & SQL CHECK constraints for local values; service checks for inter-record ranges.\\
+No orphan references & Foreign keys and restrictive deletion behavior where applicable.\\
+Important operations are traceable & Audit actions for account changes, examination lifecycle, marks approval and result publication.\\
+\bottomrule\end{tabularx}\end{table}
+
+\section{Initial seed and verification}
+Authentication seeding prompts for a private initial administrator password and validates confirmation and minimum length. Rollback on failed input was observed before the successful seed. Subsequent execution reported the four existing roles and existing administrator without duplicating them. Academic seed data created one department, one programme, one active term, four courses, five student profiles, four faculty profiles, twenty course enrollments, four assignments and three examination rooms in the recorded development fixture. These are historical seed counts, not a current institutional roster.
+
+
+A fresh database requires migration followed by appropriate initialization. Existing development and published demonstration records should not be reseeded or reset merely to reproduce a screenshot.
+
+
+
+The database foundation GitHub milestone is catalogued in Appendix~\ref{app:evidence}, Section~\ref{evidence:setup}.

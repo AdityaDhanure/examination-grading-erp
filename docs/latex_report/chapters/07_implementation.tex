@@ -1,0 +1,170 @@
+\chapter{Application Implementation}
+\section{Backend initialization and database connectivity}
+The backend is a Python 3.12 application running FastAPI. Settings are derived from the private environment using Pydantic Settings. The connection URL is created using SQLAlchemy's URL constructor, avoiding manual concatenation of a raw password into a string. The local backend uses PostgreSQL 16 and the psycopg driver. The engine uses a connection pool with pre-ping and configured timeouts. Database sessions are supplied through a FastAPI dependency, closed after the request and rolled back on raised exceptions.
+\begin{lstlisting}[language=Python,caption={Observed session dependency pattern, simplified from the project}]
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+\end{lstlisting}
+\begin{table}[H]\centering\caption{Recorded platform and development tools}
+\begin{tabularx}{\linewidth}{p{.29\linewidth}Y}\toprule
+Component & Role in the project\\\midrule
+Windows / PowerShell / VS Code & Local development and recorded terminal execution.\\
+Python 3.12 / FastAPI & API and business layer.\\
+SQLAlchemy / psycopg / PostgreSQL 16 & ORM, connection driver and relational database.\\
+Alembic & Version control for schema creation.\\
+React / TypeScript / Vite & Client application and production bundling.\\
+pytest / pytest-cov / HTTP client & Unit, API and regression verification.\\
+ReportLab / Pillow & PDF and image handling for documents.\\
+Git / GitHub & Source versioning, commits and demonstration tag.\\
+Docker Compose / Nginx & Optional reproducible local deployment configuration.\\
+\bottomrule\end{tabularx}\end{table}
+\section{Environment protection}
+The private database password and JWT signing key are not stored in the report, source repository or screenshot evidence. The checked-in environment example documents required variables. The observed secret validation verified a configured length of 64 characters without disclosing the secret itself. Production readiness requires separate deployment-specific controls; the local settings do not constitute an institutional security audit.
+\clearpage
+\section{Authentication, authorization and administration}
+The password module uses Argon2id through the selected password library. The recorded hash check showed a 97-character encoded hash with a random salt. Correct password verification succeeded while incorrect passwords, empty passwords and invalid hashes were rejected in the security checks. JWTs contain a positive user subject, token type, issue and expiry times, issuer, audience and unique token identifier. The observed token lifetime was thirty minutes under the development configuration.
+\begin{lstlisting}[language=Python,caption={Authorization pattern (simplified explanation)}]
+def require_admin(current_user):
+    if current_user.role.code != "ADMIN":
+        raise HTTPException(status_code=403)
+    return current_user
+\end{lstlisting}
+The actual application centralizes reusable role dependencies in the security layer and looks up the active user on each protected request. Student ownership checks are added in the relevant services/routers, because role membership alone cannot authorize access to another student's results.
+\begin{table}[H]\centering\caption{Authentication and user-management capabilities}
+\begin{tabularx}{\linewidth}{p{.46\linewidth}Y}\toprule
+Representative endpoint & Purpose\\\midrule
+POST /api/v1/auth/login & Validate account and return access token/profile.\\
+GET /api/v1/auth/me & Resolve active authenticated user.\\
+GET /api/v1/roles & Admin-only role information.\\
+GET /api/v1/users & Admin-only user listing.\\
+POST /api/v1/users & Authorized creation with validated input, role and password hashing.\\
+GET /api/v1/users/\{user\_id\} & Admin-only account details.\\
+PATCH /api/v1/users/\{user\_id\}/status & Account activation/deactivation control.\\
+POST /api/v1/auth/change-password & Authenticated own-account password change.\\
+\bottomrule\end{tabularx}\end{table}
+User response models exclude the password hash and plaintext password. The initial roles are ADMIN, EXAM\_CELL, FACULTY and STUDENT, identified by stable role codes. Administrative reset and academic write controls were added in the later administrative-controls stage.
+\clearpage
+\section{Academic data and scheduling implementation}
+The academic data module provides departments, programmes, terms, courses, students, faculty, course enrollments and faculty assignments. The academic router uses authorization dependencies for administrative reads and the later stage adds controlled write operations. The frontend displays role-specific forms and records; it is not the source of authorization.
+\begin{table}[H]\centering\caption{Representative academic and examination API routes}
+\begin{tabularx}{\linewidth}{p{.54\linewidth}Y}\toprule
+Endpoint & Purpose\\\midrule
+GET /api/v1/academic/departments & Department listing.\\
+GET /api/v1/academic/programmes & Programme listing.\\
+GET /api/v1/academic/terms & Academic term listing.\\
+GET /api/v1/academic/courses & Courses, optionally filtered by programme.\\
+GET /api/v1/academic/students & Student profile information.\\
+GET /api/v1/academic/faculty-assignments & Teaching assignments.\\
+POST /api/v1/examinations & Create examination.\\
+POST /api/v1/examinations/\{id\}/schedules & Schedule a valid course and room.\\
+PATCH /api/v1/examination-schedules/\{id\} & Permitted schedule update.\\
+POST /api/v1/examinations/\{id\}/publish & Publish valid scheduled examination.\\
+GET /api/v1/student/examination-schedules & Student's published timetable.\\
+\bottomrule\end{tabularx}\end{table}
+\subsection{Conflict algorithm}
+Two local time intervals overlap when the first starts before the second ends and the second starts before the first ends. For an overlapping interval, a room conflict occurs if both schedules use the same room. A student conflict occurs when the enrolled student ID sets intersect. The service also checks examination dates, room activation and room capacity. The use of interval comparison allows adjacent non-overlapping sessions.
+\[
+(s_1 < e_2) \land (s_2 < e_1)
+\]
+The expression is a summary of the interval condition, not a new institutional timetable policy. The repository supplies relevant candidate schedules; the service applies business constraints before persistence.
+\clearpage
+\section{Eligibility and hall-ticket implementation}
+The eligibility rule contains configurable attendance and other required evidence conditions. The decision function compares the supplied records to the active rule rather than silently assuming clearance if information is missing. A result is stored against the student and scheduled subject. A hall-ticket request considers eligible decisions only; the ticket item connects its schedule and eligibility evidence.
+\begin{table}[H]\centering\caption{Representative eligibility and ticket API routes}
+\begin{tabularx}{\linewidth}{p{.55\linewidth}Y}\toprule
+Endpoint & Purpose\\\midrule
+POST /api/v1/eligibility-rules & Create applicable rule.\\
+PATCH /api/v1/eligibility-rules/\{id\} & Update rule only when allowed.\\
+POST /api/v1/eligibility/evaluate & Evaluate supplied student evidence.\\
+GET /api/v1/examinations/\{id\}/eligibility & Examination eligibility list.\\
+POST /api/v1/hall-tickets/generate & Issue ticket for eligible schedules.\\
+GET /api/v1/hall-tickets/\{id\} & Authorized ticket details.\\
+GET /api/v1/hall-tickets/\{id\}/pdf & Authorized ticket PDF.\\
+POST /api/v1/hall-tickets/\{id\}/revoke & Controlled revocation.\\
+GET /api/v1/student/eligibility & Own eligibility decisions.\\
+GET /api/v1/student/hall-tickets & Own hall tickets.\\
+\bottomrule\end{tabularx}\end{table}
+\subsection{Illustrative eligibility scenarios}
+For a rule requiring attendance of at least 75 percent, fee clearance and completed registration, a student with 90 percent attendance and both Boolean indicators true can be eligible. Attendance of 74 percent, a missing required value, a fee-clearance failure or incomplete registration leads to a rejected eligibility decision under that rule. The test suite explicitly included the 75-percent equality boundary and missing values. This is test data, not an assertion of an official VJTI policy.
+\subsection{Document handling}
+The hall-ticket PDF is generated on the backend from the stored authorized ticket detail. Download logic handles a binary PDF response rather than relying solely on browser print preview. The earlier reported blank preview motivated the separate PDF implementation and download checks. Revoked tickets and unauthorized actors are rejected. The document is an academic demonstration and is not an official signed examination authorization.
+\clearpage
+\section{Assessment and marks implementation}
+Assessment components describe the evaluation method for a course and examination. A component contains maximum and passing marks and a weightage. Service checks require appropriate assignment and academic context. The marks record distinguishes a present numerical score from absence or pending data. A component with already entered marks is protected from unsafe structural modifications.
+\begin{table}[H]\centering\caption{Marks and submission business validation}
+\begin{tabularx}{\linewidth}{p{.35\linewidth}Y}\toprule
+Validation & Behavior\\\midrule
+Component maximum/passing limit & Reject invalid passing marks or invalid weights.\\
+Total configured weightage & Prevent weightage greater than 100; require complete configured assessment for calculation.\\
+Faculty assignment & Deny access to an unassigned course.\\
+Marks range & Numerical PRESENT values must lie within permitted bounds.\\
+Student enrollment & Reject an unenrolled student or duplicate mark entries.\\
+Absence & Do not accept a numeric value for ABSENT status.\\
+Submission completeness & Prevent submission while required marks are unresolved.\\
+Review state & Prevent edits to submitted/approved marks; return with remarks permits controlled correction.\\
+\bottomrule\end{tabularx}\end{table}
+\begin{lstlisting}[caption={Conceptual assessment validation pseudocode}]
+validate actor and course assignment
+load component and enrolled student roster
+for each submitted entry:
+    reject if student is outside roster
+    reject duplicate student in request
+    if status is PRESENT:
+        require a mark between zero and maximum
+    otherwise:
+        require no numeric mark
+reject if component/submission is locked
+persist valid draft marks
+\end{lstlisting}
+The listing is explanatory pseudocode rather than a verbatim implementation. The complete source remains the authoritative reference. Approval and result calculation are distinct operations: submitted marks do not become a published result simply because they appear on a faculty screen.
+\clearpage
+\section{Grading, SGPA and result implementation}
+The result service uses a grading scheme associated with the student's programme. Grade bands must form valid continuous ranges without gaps or overlaps and must not exceed the configured maximum grade point. The calculation requires approved and complete assessment data. The grading utility was refactored to use Decimal arithmetic and input validation; rounding is done according to its implemented rules, rather than relying on uncontrolled binary floating-point behavior.
+\subsection{Worked example}
+Consider an illustrative course with two approved components. Internal marks are 30 out of 40, with weightage 40. External marks are 50 out of 60, with weightage 60.
+\[
+W_i=\frac{m_i}{M_i}\times w_i
+\]
+\begin{table}[H]\centering\caption{Illustrative weighted component calculation}
+\begin{tabularx}{\linewidth}{Yrrrr}\toprule
+Component & Obtained & Maximum & Weight & Contribution\\\midrule
+Internal & 30 & 40 & 40 & 30\\
+External & 50 & 60 & 60 & 50\\
+Total & & & 100 & 80\\
+\bottomrule\end{tabularx}\end{table}
+Under an illustrative scheme where 80 up to below 90 percent corresponds to A+ and grade point 9, the grade is A+. Actual outcome also depends on relevant component passing conditions and the configured scheme. The calculation is not an official institutional grading statement.
+\[
+\mathrm{SGPA}=\frac{\sum_{j=1}^{n} c_jg_j}{\sum_{j=1}^{n} c_j}
+\]
+If another course has 2 credits and grade point 8, while the first has 3 credits and grade point 9, then the illustrative SGPA is $(27+16)/5=8.60$. Credits and outcome are preserved at course and student result level. Cross-term CGPA and formal moderation are not claimed.
+\subsection{Result workflow controls}
+The result can be calculated or recalculated in the permitted draft/returned state, then submitted for review, approved and published. The tested routes reject premature publication, invalid transitions, missing review reasons and unauthorized access. A student's result list includes only published results owned by the authenticated student's academic profile.
+\clearpage
+\section{Frontend integration and document outputs}
+Frontend pages are implemented using React with TypeScript. The shared API client reads the configured API base URL and attaches authentication context to requests. Role-based navigation exposes appropriate workspaces, while server-side permissions remain the authoritative control. Structured types and response models align page rendering with API data. Reusable UI components support form inputs, data tables, status indicators and grade-card/hall-ticket presentation.
+\begin{table}[H]\centering\caption{Representative frontend screens and role context}
+\begin{tabularx}{\linewidth}{p{.35\linewidth}Y}\toprule
+Screen / component & Purpose\\\midrule
+Login and ERPLayout & Authentication and role-specific navigation.\\
+AcademicData / UserManagement & Academic record and account administration.\\
+ExaminationPlanning & Schedule creation, review and publication.\\
+EligibilityManagement / HallTicketManagement & Rule decisions and ticket issuance.\\
+AssessmentManagement / MarksReview & Faculty marks and examination-office review.\\
+GradingSchemes / ResultManagement & Configure grading bands and calculate/review/publish results.\\
+StudentEligibility / StudentHallTickets / StudentResults & Own student records, download and presentation.\\
+GradeCard / HallTicketView & Printable and downloadable document interfaces.\\
+\bottomrule\end{tabularx}\end{table}
+\subsection{Recorded frontend correction}
+At Stage 16, production TypeScript/Vite build succeeded but ESLint reported three errors in GradingSchemes.tsx, ResultManagement.tsx and StudentResults.tsx. Each initial mount effect synchronously invoked a refresh function that immediately updated loading/error state even though initial loading was already true. The correction separated manual refresh from asynchronous response processing, added abort handling for superseded/unmounted requests and retained result selection. The subsequent build and lint both passed. No lint rule was disabled and the backend was not changed by this correction.
+\subsection{Reports}
+The reports service provides authorized academic and examination summaries, eligibility analytics, published-result analysis and CSV output. Published-result analytics must exclude drafts. Administrative audit access is protected separately. CSV formula protection was tested to avoid treating untrusted values as spreadsheet commands. The reporting scope is operational demonstration analytics rather than comprehensive accreditation reporting.
+
+
+The author\textquotesingle s screenshot evidence is grouped in Appendix~\ref{app:evidence}: API security (Section~\ref{evidence:auth}), role dashboards (Section~\ref{evidence:dashboards}), core modules (Section~\ref{evidence:workflows}) and reporting/account controls (Section~\ref{evidence:admin}).

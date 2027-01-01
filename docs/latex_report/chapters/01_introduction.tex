@@ -1,0 +1,49 @@
+\chapter{Introduction}
+\section{Problem statement}
+The academic examination lifecycle involves information maintained by different stakeholders. Student enrolments determine the appropriate examination roster; examination schedules require conflict-free use of rooms and time; marks must be captured against defined assessment components; and results may only be made visible after validation and approval. If these activities are performed in disconnected spreadsheets or registers, inconsistent identifiers, duplicate entries, unauthorized changes and incomplete audit trails become possible. The project addresses this general problem context and does not claim that a particular institution currently uses an inadequate manual system.
+
+The project is a continuation of earlier software engineering work on the Examinations and Grading module. The previous requirements analysis identified user goals and candidate information objects; Tutorial 3 translated stakeholder needs into user stories, functional requirements, acceptance criteria and a traceability matrix. This implementation report explains what was actually built, how it was validated and how it can be demonstrated.
+\section{Project objectives}
+\begin{enumerate}
+\item Create a relational database foundation for users, academic entities, examinations, eligibility, assessment and results.
+\item Provide role-specific workspaces with server-enforced authorization and ownership checks.
+\item Prevent inconsistent examinations, marks and workflow states by combining schema constraints and service-level validation.
+\item Support student access to issued hall tickets, published timetables and published results.
+\item Calculate grades and credit-weighted SGPA using configured assessment and grading data.
+\item Generate downloadable demonstration PDFs, operational reports and audit records.
+\item Retain a reproducible development, testing and release history suitable for software engineering evaluation.
+\end{enumerate}
+\section{Project scope}
+The demonstration includes a local identity store, academic master data, enrolment and assignment relationships, examination scheduling, attendance/fee/registration eligibility evidence supplied by authorized users, hall tickets, assessment components, marks submission and review, grading schemes, result approval and publication, and analytics. It does not perform actual attendance capture, fee collection, institutional SSO, online proctoring, or official document signing. The broader original requirement catalogue contains capabilities not included in the demo; these remain visible in the RTM rather than being silently removed.
+
+\clearpage
+\section{Stakeholder context and operating assumptions}
+\begin{table}[H]\centering\caption{Stakeholders and implementation responsibility}
+\begin{tabularx}{\linewidth}{p{.24\linewidth}Y}
+\toprule Stakeholder & Role in the demonstration\\\midrule
+System administrator & Creates accounts, manages activation and password recovery, maintains academic records and reviews administrative evidence.\\
+Examination coordinator & Plans exams, evaluates eligibility, issues tickets and coordinates examination processing using EXAM\_CELL access.\\
+Faculty / examiner & Uses assigned courses to record marks and submit complete work for review.\\
+Approver / controller & Review and publication responsibilities are consolidated into permitted examination administration roles; no independent HOD or Controller role is assumed.\\
+Student & Views only applicable published timetable, eligibility, hall tickets and published results.\\
+Institutional management & Potential consumer of aggregate reports; no formal external stakeholder approval is claimed.\\
+\bottomrule
+\end{tabularx}\end{table}
+\section{Assumptions}
+\begin{itemize}
+\item An authorized account and correct academic profiles already exist before protected operations are performed.
+\item Academic term dates, enrolments, programme relationship and teaching assignments are supplied correctly.
+\item Eligibility thresholds and grading bands are demonstration configurations, not assertions about VJTI's approved regulations.
+\item A submitted or approved academic record is not edited by circumventing the review workflow.
+\item Students use their own accounts; real personal details must not appear in public screenshots or test data.
+\end{itemize}
+\section{Terminology}
+\begin{tabularx}{\linewidth}{p{.22\linewidth}Y}\toprule
+ERP & Enterprise Resource Planning.\\
+SRS / RTM & Software Requirements Specification / Requirements Traceability Matrix.\\
+RBAC & Role-based access control.\\
+JWT & JSON Web Token.\\
+ORM & Object-relational mapping.\\
+SGPA & Semester Grade Point Average, credit-weighted under the configured scheme.\\
+CRUD & Create, read, update and delete; the application restricts unsafe deletion.\\
+\bottomrule\end{tabularx}

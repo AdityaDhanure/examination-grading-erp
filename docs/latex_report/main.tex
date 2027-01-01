@@ -1,0 +1,138 @@
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage[a4paper,top=24mm,bottom=23mm,left=24mm,right=24mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,setspace}
+\usepackage{graphicx,array,booktabs,longtable,tabularx,multirow}
+\usepackage{xcolor,hyperref,fancyhdr,enumitem,tikz,listings,float,caption,amsmath,titlesec}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\definecolor{navy}{RGB}{31,56,100}
+\definecolor{pale}{RGB}{235,241,249}
+\definecolor{midgray}{RGB}{85,85,85}
+\definecolor{teal}{RGB}{29,112,116}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy,pdftitle={Examinations and Grading ERP - Implementation Report},pdfauthor={Aditya Dhanure}}
+\setstretch{1.04}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\setlist[itemize]{itemsep=1pt,topsep=3pt}
+\setlist[enumerate]{itemsep=1pt,topsep=3pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries\color{navy}}{\Large\chaptertitlename\ \thechapter}{5pt}{}
+\titlespacing*{\chapter}{0pt}{2pt}{16pt}
+\titlespacing*{\section}{0pt}{11pt}{5pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\captionsetup{font=small,labelfont=bf,justification=centering}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Examinations and Grading Module}
+\rhead{Software Engineering Project}
+\cfoot{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\lhead{Examinations and Grading Module}\rhead{Software Engineering Project}\cfoot{\thepage}}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,backgroundcolor=\color{gray!4},columns=fullflexible,showstringspaces=false,keepspaces=true}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\field}[2]{\textbf{#1:} #2\par}
+\newcommand{\studentname}{Aditya Dhanure}
+\newcommand{\rollno}{262050006}
+\newcommand{\reportdate}{January 2027}
+\newcommand{\versiontag}{Local release tag not verified}
+\newcommand{\revision}{See local Git evidence}
+\newcommand{\repoURL}{\url{https://github.com/AdityaDhanure/examination-grading-erp}}
+\IfFileExists{evidence/local_metadata.tex}{\input{evidence/local_metadata.tex}}{}
+\newcommand{\shot}[3]{%
+  \IfFileExists{screenshots/#1}{%
+    \begin{figure}[H]\centering
+      \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{screenshots/#1}
+      \caption{#2}\label{fig:shot:#1}
+    \end{figure}
+    #3\par\smallskip
+    \textit{Source image: \texttt{\detokenize{#1}} (author-provided project evidence).}
+    \clearpage
+  }{}} 
+\begin{document}
+\begin{titlepage}
+\centering\vspace*{17mm}
+{\Large\bfseries VEERMATA JIJABAI TECHNOLOGICAL INSTITUTE}\\[3mm]
+{\large Matunga, Mumbai}\\[4mm]
+{\large Department of Computer Engineering}\\[13mm]
+{\Large\bfseries ADVANCED SOFTWARE ENGINEERING}\\[2mm]
+{\large In the Age of AI and Autonomous Systems}\\[10mm]
+\rule{.88\linewidth}{1pt}\\[7mm]
+{\Huge\bfseries Examinations and Grading ERP}\\[4mm]
+{\LARGE Final Implementation, Verification and Deployment Report}\\[7mm]
+\rule{.88\linewidth}{1pt}\\[14mm]
+\begin{tabular}{rl}
+\textbf{Student Name:}& \studentname\\[2mm]
+\textbf{Roll Number:}& \rollno\\[2mm]
+\textbf{Programme:}& M.Tech, Computer Engineering\\[2mm]
+\textbf{Semester:}& I\\[2mm]
+\textbf{Document Version:}& 1.1 (implementation report)\\[2mm]
+\textbf{Prepared On:}& \reportdate
+\end{tabular}\\[15mm]
+\textit{A continuation of the requirements analysis, use-case design and AI-assisted requirements engineering submissions.}\\[\fill]
+{\large Academic project submission}\\[2mm]
+\textit{Demonstration software; not an official institutional ERP.}
+\end{titlepage}
+\pagenumbering{roman}
+\chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
+This report presents the implementation and verification of an Examinations and Grading module for a higher-education ERP. The system integrates academic master data, examination planning, timetable publication, eligibility decisions, hall-ticket generation, assessment marks, review, grade computation, result publication and reporting. Four actual application roles---Administrator, Examination Cell, Faculty and Student---provide differentiated access to operations and records. The software combines a React and TypeScript frontend, FastAPI REST services, SQLAlchemy persistence, PostgreSQL and Alembic migration management. Password hashes use Argon2id, access tokens use signed JSON Web Tokens, and authorization is checked on the server. Hall-ticket and grade-card PDFs and CSV reports supplement on-screen information.
+
+The development process was incremental and AI-assisted: requirements were converted into a relational design, services and interfaces were implemented, tests were generated and reviewed, faults were investigated from real execution output, and the final software was prepared for a Git-based demonstration release. The recorded full backend regression suite passed 236 tests with one non-blocking deprecation warning. Subsequent corrections to three React data-loading effects were followed by a successful production build and lint run with no errors. The backend suite was not rerun for that frontend-only correction.
+
+This document retains the original Tutorial 3 requirement identifiers and distinguishes structural traceability, implementation scope and recorded test evidence. Question-paper approval, student revaluation, cross-term CGPA, formal moderation, digitally verifiable official transcripts and specialized accreditation reports are not claimed as complete. Docker configuration is provided for local demonstration; runtime verification is separate. Appendix B indexes the 30 screenshot filenames supplied by the author and embeds the corresponding reviewed local PNG files when available.
+\chapter*{Executive Summary}\addcontentsline{toc}{chapter}{Executive Summary}
+\begin{tabularx}{\linewidth}{p{.35\linewidth}Y}
+\toprule
+\textbf{Measure} & \textbf{Recorded implementation or evidence}\\
+\midrule
+Application roles & ADMIN, EXAM\_CELL, FACULTY, STUDENT\\
+Database foundation & 25 application tables; Alembic tracking table is additional.\\
+Initial relational constraints & 25 primary keys, 50 foreign keys, 29 unique constraints, 36 check constraints.\\
+Original Tutorial 3 RTM & 12 use cases and 24 linked functional requirements.\\
+Implementation assessment & 14 implemented in demo, 6 partial, 4 not implemented.\\
+Final backend verification & 236 passed, 1 warning, 88.20 seconds (recorded Stage 16 run).\\
+Frontend verification & Production build passed; follow-up ESLint passed with zero errors.\\
+Release & \versiontag; revision: \revision.\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Reading guide.} Chapters 1--4 establish the scope, requirements, architecture and physical database foundation. Chapter 5 specifies the actual workflows and the two planned workflows that remain outside the release. Chapters 6--8 explain behavior, implementation and verification. Chapters 9--11 present traceability, the AI-assisted development process, release and limitations. Appendices provide operational instructions and the screenshot evidence grouped by development, authentication, role workspaces, core workflows and administration.
+
+\textbf{Evidence distinction.} Historical console output and repository documentation support the stated measurements. The final report is not an independent security audit or a claim of stakeholder approval. Manual workflow checks and Docker runtime evidence must be shown separately when required.
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage\pagenumbering{arabic}
+\input{chapters/01_introduction.tex}
+\input{chapters/02_requirements.tex}
+\input{chapters/03_architecture.tex}
+\input{chapters/04_database.tex}
+\input{chapters/05_usecases.tex}
+\input{chapters/06_behavior.tex}
+\input{chapters/07_implementation.tex}
+\input{chapters/08_testing.tex}
+\input{chapters/09_traceability.tex}
+\input{chapters/10_ai_engineering.tex}
+\input{chapters/11_deployment.tex}
+\input{chapters/12_conclusion.tex}
+\appendix
+\input{chapters/A_operations.tex}
+\input{chapters/B_screenshots.tex}
+\chapter*{References}\addcontentsline{toc}{chapter}{References}
+\begin{enumerate}
+\item Earlier SE assignment, \textit{Examinations and Grading Module: Requirements Analysis and UML Design Document}, October 2026. Project author's design artifact.
+\item Earlier Tutorial 3, \textit{AI-Assisted Requirements Engineering: User Stories, Use Cases, Acceptance Criteria and RTM}, November 2026. Project author's candidate requirements and accompanying RTM.
+\item Examinations and Grading ERP source repository: \repoURL.
+\item Repository database and testing evidence: \texttt{docs/database/}, \texttt{docs/testing/},
+\newline\texttt{docs/requirements/}, and \texttt{docs/ai-prompts/}.
+\item PostgreSQL documentation: \url{https://www.postgresql.org/docs/}.
+\item FastAPI documentation: \url{https://fastapi.tiangolo.com/}.
+\item SQLAlchemy documentation: \url{https://docs.sqlalchemy.org/}.
+\item Alembic documentation: \url{https://alembic.sqlalchemy.org/}.
+\item React documentation: \url{https://react.dev/}.
+\item Docker Compose documentation: \url{https://docs.docker.com/compose/}.
+\end{enumerate}
+Technical documentation URLs are provided as reference resources; observed project results come from the project evidence, not from these external websites.
+\end{document}

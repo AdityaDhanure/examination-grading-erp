@@ -1,0 +1,79 @@
+\chapter{Deployment and Release Preparation}
+\section{Local deployment architecture}
+The demonstration is designed to run locally on a Windows workstation with a Python virtual environment, Node tooling and PostgreSQL. The frontend connects to the backend API, which uses configured PostgreSQL credentials; browser clients do not connect directly to PostgreSQL. The API documentation is accessible on the local backend provided the service has started.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=9mm, every node/.style={draw=navy,rounded corners,minimum height=13mm,align=center,font=\small,text width=42mm,fill=pale},>=Stealth]
+\node(a){Browser\\React frontend};
+\node[right=of a](b){FastAPI\\REST API};
+\node[right=of b](c){PostgreSQL\\Database};
+\draw[<->] (a)--(b);\draw[<->](b)--(c);
+\node[below=of b](m){Alembic migrations\\and environment};
+\draw[->](m)--(c);
+\end{tikzpicture}
+\caption{Local deployment and data access path.}
+\end{figure}
+\section{Backend and database preparation}
+Use the existing project directory and validated local database. If installing into a fresh environment, create a Python virtual environment, install the locked dependencies, copy the provided example environment configuration into a private local environment file, configure a PostgreSQL database and set a strong JWT secret. Do not replace the working database or commit the private configuration.
+\begin{lstlisting}[language=bash,caption={Windows PowerShell startup from backend directory}]
+cd backend
+# For a fresh environment only:
+# py -3.12 -m venv .venv
+# .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+# Copy .env.example to .env and configure locally.
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+\end{lstlisting}
+For a new database, initialize authentication and, if appropriate, the academic demonstration dataset using the documented seed commands. Seed scripts should not overwrite real academic records. Existing initialized data need not be seeded again.
+\clearpage
+\section{Frontend operation and build}
+In a separate terminal, starting from the repository root:
+\begin{lstlisting}[caption={Frontend development and production verification}]
+cd frontend
+# For a fresh checkout:
+# npm.cmd ci
+npm.cmd run dev
+# Verification, when required:
+npm.cmd run build
+npm.cmd run lint
+\end{lstlisting}
+Configure the API base URL and CORS origins to match the documented frontend and backend configuration. The usual Vite development frontend is at \url{http://localhost:5173}; the backend is at \url{http://127.0.0.1:8000}. Use the actual URLs printed by the development servers if ports differ.
+\section{Containerized deployment}
+Stage 15 added Docker deployment preparation. The expected deployment separates a frontend service, backend service and PostgreSQL service; the database data persists outside container lifetimes in a named volume. Use the actual service names, environment settings, port mapping and startup instructions from the repository's Compose configuration. Do not assume every configuration file uses the same name.
+\begin{lstlisting}[caption={Basic Compose checks (where configured)}]
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail 50
+# Stop, preserving volumes:
+docker compose down
+\end{lstlisting}
+The commands above are an operational guide, not claimed execution evidence. Docker runtime success is not inferred from a successful local Vite build. Verify the database health, API health and real frontend operation before attaching a Docker screenshot. Do not use a command that deletes persistent volumes on an existing demonstration database.
+\section{Configuration boundaries}
+Development debugging, unauthenticated database exposure and placeholder passwords must not be used for an internet-facing service. Protect the database, enable transport security, secure secret management and backups, and review access tokens, rate controls and audit retention before any real deployment. The academic demo is not certified for production use.
+\clearpage
+\section{Release management and reproducibility}
+\begin{table}[H]\centering\caption{Release evidence checklist}
+\begin{tabularx}{\linewidth}{p{.40\linewidth}Y}
+\toprule Check & Evidence\\\midrule
+Backend suite & Historical passed run: 236 tests.\\
+Frontend build and lint & Follow-up corrected verification passed.\\
+Database consistency & Initial migration and schema check evidence.\\
+Documentation & README, implementation RTM, release checklist, test-case inventory and screenshot evidence.\\
+Git revision and tag & Current checkout metadata: \revision. Release: \versiontag.\\
+Manual demonstration & Confirm role-specific flows on representative local data.\\
+Container runtime & Record separately if executed.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{lstlisting}[caption={Read-only Git release verification from repository root}]
+git status --short
+git log --oneline -5
+git tag --list
+git show --no-patch HEAD
+\end{lstlisting}
+If present, the tag is a release identifier, not a substitute for verification. If subsequent documentation is committed after the tag, the report should distinguish the release snapshot from the documentation revision. The script included with this report can capture local Git metadata without modifying Git or reading credentials.
+\section{Operational resilience}
+For a real deployment, database backups should include a restore test in a separate environment, not merely an exported file. Application rollbacks require compatibility with the applied migrations. A published result is a significant academic event: remedial procedures should preserve prior records, audit trail and approval authority. These operational processes are future deployment requirements beyond the local demonstration.
+
+
+See Appendix~\ref{app:evidence}, Section~\ref{evidence:setup}, for the initial backend startup, frontend verification and repository milestones.

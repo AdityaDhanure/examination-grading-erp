@@ -1,0 +1,499 @@
+\chapter{Detailed Use-Case Specifications}
+The following specifications preserve the twelve original Tutorial 3 use-case identifiers. The accepted demonstration scope may be narrower than the candidate institutional requirement. Each record identifies the actors, preconditions, inputs, expected outcome, main and exception paths, analysis objects and representative verification anchors. The two unimplemented cases are explicitly marked as future design.
+
+
+\section{UC-EG-01: Configure examination cycle}
+\field{Primary actor}{Examination Cell / Administrator}
+
+\field{Scope assessment}{Partial: exam term and dates are stored; programme and component context is selected through related records.}
+
+\field{Related requirements}{FR-EG-001, FR-EG-002}
+
+\field{Preconditions}{Academic term exists and is active; actor has examination administration access.}
+
+\field{Inputs}{Exam code, name, assessment type, academic term and date window.}
+
+\field{Successful outcome}{A valid examination is stored in DRAFT state and can be scheduled.}
+
+\subsection*{Main course of events}
+\begin{enumerate}
+\item Select the active academic term and enter the exam metadata.
+\item Validate that code/name are nonempty, dates fall within the term and the identifier is not a duplicate.
+\item Persist the exam in draft state; record creation audit evidence.
+\item Display the examination and its status; configure related courses and components in their respective modules.
+\end{enumerate}
+
+\subsection*{Alternative and exception flows}
+\begin{itemize}
+\item Duplicate code in term: reject with conflict and preserve existing exam.
+\item Invalid/inactive term or out-of-range dates: reject without creating a record.
+\item Unauthorized faculty/student: deny protected operation.
+\end{itemize}
+
+\subsection*{Entity, boundary and control responsibilities}
+AcademicTerm, Examination; exam planning page and request schema; examination service/repository.
+
+
+\subsection*{Verification anchors}
+test\_\allowbreak{}create\_\allowbreak{}examination; \allowbreak{}test\_\allowbreak{}duplicate\_\allowbreak{}examination; \allowbreak{}test\_\allowbreak{}invalid\_\allowbreak{}term; \allowbreak{}test\_\allowbreak{}examination\_\allowbreak{}outside\_\allowbreak{}term.
+
+
+\clearpage
+\section{UC-EG-02: Publish examination timetable}
+\field{Primary actor}{Examination Cell / Administrator}
+
+\field{Scope assessment}{Partial: enrolment-based course scheduling; no dedicated institutional cohort planner.}
+
+\field{Related requirements}{FR-EG-003, FR-EG-004}
+
+\field{Preconditions}{Draft/scheduled exam and valid courses, rooms and active enrolled students exist.}
+
+\field{Inputs}{Exam ID, course, room, examination date and local start/end times.}
+
+\field{Successful outcome}{The timetable is published only after required consistency checks.}
+
+\subsection*{Main course of events}
+\begin{enumerate}
+\item Select the examination and a course to schedule.
+\item Choose an active room and examination date/time.
+\item Check date range, time ordering, student count and capacity.
+\item Check overlapping room bookings and intersecting enrolled student sets.
+\item Persist schedules and repeat for remaining required courses.
+\item Publish the complete valid timetable; student views published applicable schedules.
+\end{enumerate}
+
+\subsection*{Alternative and exception flows}
+\begin{itemize}
+\item Room/time overlap or student clash: return conflict and keep previous schedule.
+\item No enrollments, invalid room/capacity or date: reject schedule.
+\item Incomplete or published schedule changes: enforce publication guards and controlled correction.
+\end{itemize}
+
+\subsection*{Entity, boundary and control responsibilities}
+Examination, ExaminationSchedule, ExaminationRoom, CourseEnrollment; schedule editor and timetable view; examination service.
+
+
+\subsection*{Verification anchors}
+test\_\allowbreak{}room\_\allowbreak{}conflict; \allowbreak{}test\_\allowbreak{}student\_\allowbreak{}timetable\_\allowbreak{}conflict; \allowbreak{}test\_\allowbreak{}insufficient\_\allowbreak{}room\_\allowbreak{}capacity; \allowbreak{}test\_\allowbreak{}publish\_\allowbreak{}examination; \allowbreak{}test\_\allowbreak{}student\_\allowbreak{}published\_\allowbreak{}timetable.
+
+
+\clearpage
+\section{UC-EG-03: Verify examination eligibility}
+\field{Primary actor}{Examination Cell / Administrator}
+
+\field{Scope assessment}{Implemented in demo using supplied evidence; no live attendance or fee integration.}
+
+\field{Related requirements}{FR-EG-005, FR-EG-006}
+
+\field{Preconditions}{Published schedule context, enrolled student and applicable eligibility rule exist.}
+
+\field{Inputs}{Schedule, student, attendance percentage, fee and registration indicators.}
+
+\field{Successful outcome}{An ELIGIBLE or INELIGIBLE decision and reason are persisted.}
+
+\subsection*{Main course of events}
+\begin{enumerate}
+\item Configure the applicable rule and threshold requirements.
+\item Choose the student and scheduled examination/course.
+\item Collect supplied attendance, fee and registration evidence.
+\item Validate rule and schedule context, then evaluate all required criteria.
+\item Persist the decision, reason, evaluating actor and timestamp.
+\item Display eligibility list to authorized staff and own decision to student.
+\end{enumerate}
+
+\subsection*{Alternative and exception flows}
+\begin{itemize}
+\item Missing mandatory evidence: do not assume clearance.
+\item Rule missing, invalid or locked: reject the request.
+\item Existing issued ticket may prevent reevaluation until a permitted revocation path.
+\end{itemize}
+
+\subsection*{Entity, boundary and control responsibilities}
+EligibilityRule, StudentEligibility, Student, ExaminationSchedule; evaluation form; eligibility service.
+
+
+\subsection*{Verification anchors}
+test\_\allowbreak{}eligibility\_\allowbreak{}decision; \allowbreak{}test\_\allowbreak{}evaluate\_\allowbreak{}without\_\allowbreak{}rule; \allowbreak{}test\_\allowbreak{}rule\_\allowbreak{}locked\_\allowbreak{}after\_\allowbreak{}evaluation; \allowbreak{}test\_\allowbreak{}student\_\allowbreak{}cannot\_\allowbreak{}evaluate.
+
+
+\clearpage
+\section{UC-EG-04: Issue hall ticket}
+\field{Primary actor}{Examination Cell / Student}
+
+\field{Scope assessment}{Partial: issuance, ownership and PDF implemented; formal verification mechanism not established.}
+
+\field{Related requirements}{FR-EG-007, FR-EG-008}
+
+\field{Preconditions}{Exam and eligibility decisions allow at least one eligible schedule for the selected student.}
+
+\field{Inputs}{Student and examination identifiers; relevant eligibility decisions.}
+
+\field{Successful outcome}{Issued hall ticket with only eligible schedule items; authorized downloadable PDF.}
+
+\subsection*{Main course of events}
+\begin{enumerate}
+\item Select student and examination.
+\item Fetch eligible schedules and confirm ticket is not already issued.
+\item Generate the ticket and corresponding schedule/eligibility items.
+\item Store ticket context and audit action.
+\item Student views own issued ticket and requests the PDF.
+\item API validates actor/ownership and status before generating the document.
+\end{enumerate}
+
+\subsection*{Alternative and exception flows}
+\begin{itemize}
+\item No eligible schedule: reject ticket generation.
+\item Duplicate ticket: conflict; partial eligibility includes eligible items only.
+\item Other student or faculty: deny access; revoked ticket cannot be downloaded.
+\end{itemize}
+
+\subsection*{Entity, boundary and control responsibilities}
+HallTicket, HallTicketItem, StudentEligibility, ExaminationSchedule; ticket management and PDF preview; eligibility/document service.
+
+
+\subsection*{Verification anchors}
+test\_\allowbreak{}generate\_\allowbreak{}hall\_\allowbreak{}ticket; \allowbreak{}test\_\allowbreak{}partial\_\allowbreak{}eligibility\_\allowbreak{}ticket; \allowbreak{}test\_\allowbreak{}student\_\allowbreak{}own\_\allowbreak{}ticket; \allowbreak{}test\_\allowbreak{}hall\_\allowbreak{}ticket\_\allowbreak{}pdf\_\allowbreak{}download; \allowbreak{}test\_\allowbreak{}revoked\_\allowbreak{}ticket\_\allowbreak{}cannot\_\allowbreak{}download.
+
+
+\clearpage
+\section{UC-EG-05: Manage question-paper approval}
+\field{Primary actor}{Controller of Examinations (candidate stakeholder)}
+
+\field{Scope assessment}{NOT IMPLEMENTED. The following is a future requirement, not a demonstrated workflow.}
+
+\field{Related requirements}{FR-EG-009, FR-EG-010}
+
+\field{Preconditions}{Proposed: approved paper-setter/moderator assignments and paper access policy.}
+
+\field{Inputs}{Proposed: paper metadata, version and authorized review decision.}
+
+\field{Successful outcome}{Proposed: access-controlled approved paper; no current implementation claim.}
+
+\subsection*{Main course of events}
+\begin{enumerate}
+\item Future stage: assign permitted paper setter and moderator.
+\item Future stage: store versioned paper with controlled access.
+\item Future stage: route for independent moderation and approval.
+\item Future stage: record decision, reason and audit evidence.
+\item Future stage: expose approved paper only to authorized parties.
+\end{enumerate}
+
+\subsection*{Alternative and exception flows}
+\begin{itemize}
+\item Future design must prevent unauthorized paper access and self-approval if policy requires separation.
+\item Resolve reviewer assignment and paper confidentiality rules before implementation.
+\item No current question-paper API or passing workflow-specific test is claimed.
+\end{itemize}
+
+\subsection*{Entity, boundary and control responsibilities}
+Candidate only: question-paper version, assignment, review decision and approval boundary/control objects.
+
+
+\subsection*{Verification anchors}
+No workflow-specific implementation tests are mapped. Acceptance criteria remain candidate requirements.
+
+
+\clearpage
+\section{UC-EG-06: Record assessment marks}
+\field{Primary actor}{Faculty / Examiner}
+
+\field{Scope assessment}{Implemented in demo; manual/bulk API entry, not spreadsheet import.}
+
+\field{Related requirements}{FR-EG-011, FR-EG-012}
+
+\field{Preconditions}{Faculty account linked to an active assignment; component and enrolled students exist.}
+
+\field{Inputs}{Component, selected roster, PRESENT/ABSENT/PENDING mark values and remarks.}
+
+\field{Successful outcome}{Valid draft marks are saved against the component and students.}
+
+\subsection*{Main course of events}
+\begin{enumerate}
+\item Choose own assigned course and academic term.
+\item Select appropriate exam and assessment component.
+\item Load the eligible academic roster for the component.
+\item Enter marks or absence status per student.
+\item Validate assignment, enrollment, duplicate entries and numeric limits.
+\item Save permitted draft records and display validation outcome.
+\end{enumerate}
+
+\subsection*{Alternative and exception flows}
+\begin{itemize}
+\item Marks below zero or above maximum: reject.
+\item Absent student must not have numeric marks; missing marks remain pending.
+\item Unassigned faculty or unenrolled student: reject; locked marks cannot be edited.
+\end{itemize}
+
+\subsection*{Entity, boundary and control responsibilities}
+AssessmentComponent, StudentMark, CourseEnrollment, FacultyAssignment; marks table; assessment service.
+
+
+\subsection*{Verification anchors}
+test\_\allowbreak{}bulk\_\allowbreak{}marks\_\allowbreak{}entry; \allowbreak{}test\_\allowbreak{}marks\_\allowbreak{}above\_\allowbreak{}maximum; \allowbreak{}test\_\allowbreak{}negative\_\allowbreak{}marks; \allowbreak{}test\_\allowbreak{}duplicate\_\allowbreak{}student\_\allowbreak{}marks; \allowbreak{}test\_\allowbreak{}unassigned\_\allowbreak{}faculty.
+
+
+\clearpage
+\section{UC-EG-07: Submit marks for verification}
+\field{Primary actor}{Faculty / Examiner}
+
+\field{Scope assessment}{Implemented in demo.}
+
+\field{Related requirements}{FR-EG-013, FR-EG-014}
+
+\field{Preconditions}{All required roster entries and valid component marks are complete; actor assigned.}
+
+\field{Inputs}{Component identifier and existing draft marks.}
+
+\field{Successful outcome}{Submission created/updated in submitted workflow state and marks protected.}
+
+\subsection*{Main course of events}
+\begin{enumerate}
+\item Open assigned component marks.
+\item Confirm required entries are complete.
+\item Submit for verification.
+\item Service checks assignment, completeness and current submission state.
+\item Persist submission and corresponding controlled state; record audit evidence.
+\item Display submission status to faculty/reviewer.
+\end{enumerate}
+
+\subsection*{Alternative and exception flows}
+\begin{itemize}
+\item Incomplete marks: reject; preserve editable draft.
+\item Submitted or approved state: prevent uncontrolled modification.
+\item Returned submissions can be corrected and resubmitted according to transition rules.
+\end{itemize}
+
+\subsection*{Entity, boundary and control responsibilities}
+StudentMark, MarksSubmission, AssessmentComponent; faculty submission workspace; assessment service.
+
+
+\subsection*{Verification anchors}
+test\_\allowbreak{}incomplete\_\allowbreak{}marks\_\allowbreak{}submission; \allowbreak{}test\_\allowbreak{}submit\_\allowbreak{}complete\_\allowbreak{}marks; \allowbreak{}test\_\allowbreak{}submitted\_\allowbreak{}marks\_\allowbreak{}locked; \allowbreak{}test\_\allowbreak{}approved\_\allowbreak{}marks\_\allowbreak{}locked.
+
+
+\clearpage
+\section{UC-EG-08: Review and approve results}
+\field{Primary actor}{Examination Cell / Administrator}
+
+\field{Scope assessment}{Implemented review in four-role demo; original HOD and Controller responsibilities consolidated.}
+
+\field{Related requirements}{FR-EG-015, FR-EG-016}
+
+\field{Preconditions}{Submitted marks or results are available in the appropriate review state.}
+
+\field{Inputs}{Submission or result ID, reviewer decision and optional/required reason.}
+
+\field{Successful outcome}{Approved or returned record with audit/review metadata.}
+
+\subsection*{Main course of events}
+\begin{enumerate}
+\item Open pending submission or calculated result awaiting review.
+\item Review marks, completeness, grade scheme and state.
+\item Select approve or return with required remarks.
+\item Validate reviewer authority and legal transition.
+\item Persist review decision and timestamps; update state and audit.
+\item If returned, authorized staff correct and submit again.
+\end{enumerate}
+
+\subsection*{Alternative and exception flows}
+\begin{itemize}
+\item Faculty cannot approve marks; student has no review access.
+\item Draft or otherwise illegal state: reject approval.
+\item Return without required remarks: reject; no silent mutation.
+\end{itemize}
+
+\subsection*{Entity, boundary and control responsibilities}
+MarksSubmission, StudentResult, StudentMark; review and result management pages; assessment and result services.
+
+
+\subsection*{Verification anchors}
+test\_\allowbreak{}approve\_\allowbreak{}submission; \allowbreak{}test\_\allowbreak{}return\_\allowbreak{}and\_\allowbreak{}resubmit; \allowbreak{}test\_\allowbreak{}faculty\_\allowbreak{}cannot\_\allowbreak{}approve; \allowbreak{}test\_\allowbreak{}approve\_\allowbreak{}result; \allowbreak{}test\_\allowbreak{}return\_\allowbreak{}and\_\allowbreak{}recalculate.
+
+
+\clearpage
+\section{UC-EG-09: Compute grades and GPA}
+\field{Primary actor}{Examination Cell / Administrator}
+
+\field{Scope assessment}{Partial: grade bands, weighted marks, credits and SGPA; no established cross-term CGPA/formal moderation.}
+
+\field{Related requirements}{FR-EG-017, FR-EG-018}
+
+\field{Preconditions}{Valid grading scheme, programme/student context and complete approved required assessments.}
+
+\field{Inputs}{Student, examination and grading scheme; component marks/weights and credits.}
+
+\field{Successful outcome}{Draft student result and course result records with percentage, grade, points, credits and SGPA.}
+
+\subsection*{Main course of events}
+\begin{enumerate}
+\item Configure continuous grade-band ranges with maximum point.
+\item Select examination, applicable grading scheme and student.
+\item Validate programme, enrollment, complete components and approved marks.
+\item Normalize and sum weighted component contributions; evaluate configured passing rules.
+\item Select grade bands and compute credit-weighted SGPA using Decimal arithmetic.
+\item Persist or recalculate allowed draft/returned result; show course details.
+\end{enumerate}
+
+\subsection*{Alternative and exception flows}
+\begin{itemize}
+\item Missing/incomplete components or weightage: reject calculation.
+\item Invalid grade bands (gap/overlap) or point above maximum: reject scheme.
+\item Published result locked; faculty/student calculation not permitted.
+\end{itemize}
+
+\subsection*{Entity, boundary and control responsibilities}
+GradingScheme, GradeBand, StudentResult, CourseResult, StudentMark; grading/result pages; result service and grading utility.
+
+
+\subsection*{Verification anchors}
+test\_\allowbreak{}grade\_\allowbreak{}band\_\allowbreak{}gap; \allowbreak{}test\_\allowbreak{}grade\_\allowbreak{}band\_\allowbreak{}overlap; \allowbreak{}test\_\allowbreak{}calculate\_\allowbreak{}result; \allowbreak{}test\_\allowbreak{}incomplete\_\allowbreak{}weightage; \allowbreak{}test\_\allowbreak{}recalculate\_\allowbreak{}draft.
+
+
+\clearpage
+\section{UC-EG-10: Publish results and transcripts}
+\field{Primary actor}{Examination Cell / Student}
+
+\field{Scope assessment}{Partial: student grade card PDF, not a cryptographically verified official transcript.}
+
+\field{Related requirements}{FR-EG-019, FR-EG-020}
+
+\field{Preconditions}{Result calculated, submitted and approved; authorized publisher.}
+
+\field{Inputs}{Result ID and approved workflow state.}
+
+\field{Successful outcome}{Published result visible only to appropriate student; grade-card PDF available.}
+
+\subsection*{Main course of events}
+\begin{enumerate}
+\item Open the approved result.
+\item Request publication.
+\item Service validates current state and actor authority.
+\item Persist publication status, actor, timestamp and audit.
+\item Student opens own published results.
+\item Student downloads authorized grade-card PDF.
+\end{enumerate}
+
+\subsection*{Alternative and exception flows}
+\begin{itemize}
+\item Publish draft or unapproved result: conflict/rejection.
+\item Draft result or another student's record: deny access.
+\item Recalculation of published result blocked; official transcript signing outside demo.
+\end{itemize}
+
+\subsection*{Entity, boundary and control responsibilities}
+StudentResult, CourseResult, GradeBand; result management and student grade-card pages; result/document service.
+
+
+\subsection*{Verification anchors}
+test\_\allowbreak{}publish\_\allowbreak{}result; \allowbreak{}test\_\allowbreak{}publish\_\allowbreak{}before\_\allowbreak{}approval; \allowbreak{}test\_\allowbreak{}student\_\allowbreak{}published\_\allowbreak{}result\_\allowbreak{}access; \allowbreak{}test\_\allowbreak{}student\_\allowbreak{}cannot\_\allowbreak{}view\_\allowbreak{}draft; grade-card PDF tests.
+
+
+\clearpage
+\section{UC-EG-11: Request and resolve revaluation}
+\field{Primary actor}{Student (candidate stakeholder)}
+
+\field{Scope assessment}{NOT IMPLEMENTED. The draft return/recalculation flow is not a student revaluation workflow.}
+
+\field{Related requirements}{FR-EG-021, FR-EG-022}
+
+\field{Preconditions}{Proposed: published result, approved revaluation policy, deadline and eligible subject.}
+
+\field{Inputs}{Proposed: student request, subject and reason; authorized outcome.}
+
+\field{Successful outcome}{Proposed: request ID/status and approved reassessment outcome; no current implementation claim.}
+
+\subsection*{Main course of events}
+\begin{enumerate}
+\item Future stage: student selects own published result and checks eligibility.
+\item Future stage: validate deadline, allowed subjects and duplicate requests.
+\item Future stage: create request and assign permitted reviewer.
+\item Future stage: record outcome with controlled revision and audit.
+\item Future stage: notify student and retain original publication history.
+\end{enumerate}
+
+\subsection*{Alternative and exception flows}
+\begin{itemize}
+\item Future policy must specify deadlines, fees/waivers, reassessment and appeal authority.
+\item Reject other students' requests and disallowed/out-of-window cases.
+\item No current revaluation endpoint, lifecycle or passing workflow-specific test is claimed.
+\end{itemize}
+
+\subsection*{Entity, boundary and control responsibilities}
+Candidate only: RevaluationRequest, review decision, result revision, request boundary and policy control.
+
+
+\subsection*{Verification anchors}
+No workflow-specific implementation tests are mapped. Stakeholder approval and design remain outstanding.
+
+
+\clearpage
+\section{UC-EG-12: Generate examination analytics}
+\field{Primary actor}{Examination Cell / Administrator}
+
+\field{Scope assessment}{Partial: published-result/eligibility/academic reports and CSV implemented; specialized accreditation reports not established.}
+
+\field{Related requirements}{FR-EG-023, FR-EG-024}
+
+\field{Preconditions}{Authorized manager; relevant examination/academic records available.}
+
+\field{Inputs}{Report type, examination filter or academic summary; optional report export.}
+
+\field{Successful outcome}{Filtered aggregate analytics or CSV; protected audit list for Admin.}
+
+\subsection*{Main course of events}
+\begin{enumerate}
+\item Open reports workspace as a permitted manager.
+\item Select examination or academic summary filters.
+\item API validates filter and role.
+\item Query eligible records; exclude draft results from published-result analytics.
+\item Return aggregate values and export CSV if requested.
+\item Administrator separately retrieves protected audit history.
+\end{enumerate}
+
+\subsection*{Alternative and exception flows}
+\begin{itemize}
+\item Unauthenticated or unauthorized user: deny report access.
+\item Unknown examination or invalid filter/date: return validation error.
+\item CSV values are protected against formula interpretation by the implemented export control.
+\end{itemize}
+
+\subsection*{Entity, boundary and control responsibilities}
+StudentResult, CourseResult, StudentEligibility, academic entities, AuditLog; report dashboards; reporting and audit services.
+
+
+\subsection*{Verification anchors}
+test\_\allowbreak{}report\_\allowbreak{}unknown\_\allowbreak{}exam; \allowbreak{}test\_\allowbreak{}academic\_\allowbreak{}summary; \allowbreak{}test\_\allowbreak{}published\_\allowbreak{}result\_\allowbreak{}analytics\_\allowbreak{}and\_\allowbreak{}csv; \allowbreak{}test\_\allowbreak{}reports\_\allowbreak{}reject\_\allowbreak{}non\_\allowbreak{}managers; \allowbreak{}test\_\allowbreak{}csv\_\allowbreak{}formula\_\allowbreak{}protection.
+
+
+\clearpage
+\section{Supplementary workflow: identity and account administration}
+Authentication and account management are implementation support workflows, not new identifiers inserted into the original twelve Tutorial 3 use cases.
+
+
+\field{Actor}{Administrator for account management; all four roles for login and own password change.}
+
+\field{Preconditions}{Required roles have been seeded; administrator exists. A requested role code must exist.}
+
+\field{Normal flow}{Administrator creates a user with validated name, normalized email, strong password and role. Service checks uniqueness, hashes password, persists the account and writes an audit entry. User signs in; service verifies the supplied password and active status, updates last\_login\_at and issues a JWT.}
+
+\begin{itemize}
+\item Invalid email or password: reject the request; no credentials echoed.
+\item Duplicate account email: conflict. Deactivation of own administrator account is blocked by the tested guard.
+\item Inactive account or invalid/expired token: reject protected operations.
+\item Administrative password reset is authorized and invalidates the affected prior session according to the implemented control; users may also change their own password with the current password.
+\end{itemize}
+
+\field{Analysis objects}{Role, User, AuditLog; login and account-management pages; authentication/security/user services.}
+
+\field{Evidence}{test\_\allowbreak{}auth\_\allowbreak{}api.py, test\_\allowbreak{}users\_\allowbreak{}api.py, test\_\allowbreak{}password.py, test\_\allowbreak{}tokens.py and Stage 12 administrative-control tests.}
+
+\section{Supplementary workflow: academic record administration}
+Administration creates and maintains master data used by the examination lifecycle. Course assignment and enrollment are crucial for downstream authorization and grading; a user role alone is not evidence of an active academic assignment. Administrative maintenance should preserve references to existing examinations and results.
+
+
+\begin{itemize}
+\item Create valid department, programme, course and academic term.
+\item Associate student/faculty users with correct profiles and active academic assignments.
+\item Validate foreign-key references, uniqueness, dates and required fields.
+\item Prevent unsafe changes affecting dependent records; preserve historical evidence.
+\end{itemize}

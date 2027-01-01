@@ -1,0 +1,59 @@
+\chapter{AI-Assisted Software Engineering}
+\section{Development methodology}
+This project extends the earlier requirements and UML design assignments into an executable prototype. The human developer operated the Windows project workspace, ran Python and Node commands, inspected PostgreSQL, created and reviewed screenshots, and maintained the Git repository. AI assistance supported requirement refinement, architecture selection, implementation drafts, test creation, diagnosis and documentation. Execution evidence supplied by the developer determined whether a proposal was accepted or corrected.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm, every node/.style={draw=navy,rounded corners,minimum height=11mm,align=center,font=\small,text width=37mm,fill=pale}, >=Stealth]
+\node (a) {Requirements\\and RTM};
+\node[right=of a] (b) {Design and\\code proposal};
+\node[right=of b] (c) {Human execution\\and inspection};
+\node[below=of c] (d) {Console evidence\\and defect review};
+\node[left=of d] (e) {Targeted correction\\and regression};
+\node[left=of e] (f) {Commit and\\document evidence};
+\draw[->] (a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);\draw[->](e)--(f);\draw[->](e.north)--(b.south);
+\end{tikzpicture}
+\caption{Human--AI development and verification loop.}
+\end{figure}
+The incremental approach reduced the size of each change and enabled the project to progress from a database foundation to authentication, planning, eligibility, assessment, grading, administration and reporting. The developer did not rely on code-generation output as proof of correctness; terminal results and manual behavior were used for feedback.
+\section{Representative AI prompt structure}
+Prompts were framed around the current source files, actual test output, system constraints and required deliverables. The following are paraphrased examples of the design intent, not verbatim reproductions of historical AI messages.
+\begin{quote}
+Implement examination planning using the existing SQLAlchemy entities and academic term data. Enforce room capacity, date/time consistency, duplicate course schedules and student timetable conflicts. Preserve role-based access and test the negative paths.
+\end{quote}
+A useful prompt identifies the target module, existing dependencies, invariants, required tests and expected output. Code should be reviewed in the context of the existing architecture rather than pasted blindly.
+\clearpage
+\section{Stage-wise AI assistance and deliverable evolution}
+\begin{longtable}{p{.23\linewidth}p{.38\linewidth}p{.31\linewidth}}
+\caption{Development stages and observable evidence}\\
+\toprule Development stage & Representative assistance & Developer verification\\\midrule\endfirsthead
+\toprule Development stage & Representative assistance & Developer verification\\\midrule\endhead\bottomrule\endfoot
+Foundation & Define settings, entity mappings, Alembic migration, ERD generation. & PostgreSQL constraints and indexes; migration check; Git commit.\\
+Authentication & Generate Argon2id and JWT helpers, seed roles, API and user service. & 22 security cases followed by API tests and database audit checks.\\
+Academic setup & Seed sample academic entities, enrollments and assignments. & 5 student profiles, 4 faculty profiles, 4 courses, 20 enrollments and 3 rooms.\\
+Planning and eligibility & Implement conflict checks, rules, evaluations and hall-ticket workflow. & 117-test checkpoint.\\
+Assessment & Add marks entry, validation, submission and review. & 150-test checkpoint.\\
+Grading/results & Implement Decimal arithmetic, scheme checks and result review/publication. & 202-test checkpoint.\\
+Frontend & Add role-specific pages and connect real APIs. & Local login demonstrations, TypeScript build and lint.\\
+Administration & Support controlled corrections and account management through interfaces. & 211-test checkpoint after fixes.\\
+Reports and integration & PDF and CSV delivery, integration improvements, release documents. & Recorded final backend run and frontend follow-up.\\
+Deployment and submission & Docker configuration, README, RTM and release evidence. & Local evidence inventory, tag and Git history as applicable.\\
+\end{longtable}
+\section{Source control}
+Git provided an audit trail for the incremental development. The observed initial commit was \texttt{0c3ae54}, tagged \texttt{v0.1.0}. The database foundation commit \texttt{98aa71a} introduced the models, migration and verification scripts. The grading utility evolved through \texttt{65b3137} (baseline) and \texttt{23bdd6b} (Decimal refactoring). These observed commits are examples, not a complete historical log. The release tag and current revision can be verified locally from Git.
+\clearpage
+\section{AI-assisted development safeguards}
+\begin{table}[H]\centering\caption{Risks and corresponding human checks}
+\begin{tabularx}{\linewidth}{p{.29\linewidth}Y}
+\toprule Risk & Verification or mitigation\\\midrule
+Incorrect model assumptions & Inspect existing entity definitions, migrations and database constraints before introducing changes.\\
+Unvalidated generated code & Execute targeted tests, then the full regression suite at major checkpoints.\\
+False test claims & Preserve console output and test case inventory; label manual checks separately.\\
+Security exposure & Keep secrets outside Git; avoid sharing real passwords, JWT strings and raw password hashes in screenshots.\\
+Inconsistent generated documentation & Keep original requirement IDs and reconcile planned versus implemented scope.\\
+Excessive scope & Defer unimplemented modules rather than claim that the demo implements a complete institutional ERP.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Lessons learned}
+The test-collection and effect-lint defects illustrate how generated code can be syntactically plausible yet incompatible with package discovery or framework rules. The real execution environment supplies feedback that is unavailable from source text alone. Similarly, inconsistent manually populated data revealed a design need for administrative controls. This is a requirements feedback loop: validation discovers user needs that were not sufficiently addressed by the initial implementation.
+\section{Reproducible AI evidence}
+The repository contains stage-specific Markdown prompts under \texttt{docs/ai-prompts/}. They can be submitted alongside the final report to show the development process. The final release artifacts should reference real Git history, test logs and screenshots, not reconstruct a fabricated transcript. The developer remains responsible for understanding each module, explaining why its constraints exist and demonstrating the implemented workflows.

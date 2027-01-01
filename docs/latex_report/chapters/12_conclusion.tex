@@ -1,0 +1,19 @@
+\chapter{Conclusion and Future Enhancements}
+\section{Achievement of project objectives}
+The project demonstrates the transition from a requirements specification and UML model to a working database-backed Examinations and Grading ERP. Its main accomplishment is the integration of academic data, timetables, eligibility, assessment, grading, result publication, authenticated reports and role-specific views. The workflow uses a shared relational database, providing consistency between the source records and the data visible through the user interfaces.
+\section{Evaluation of scope}
+The original traceability matrix provides the basis for assessing the implementation rather than counting screens or lines of code. Of the twenty-four original requirement chains, fourteen are assessed as implemented for the demo, six as partially implemented, and four as not implemented. The recorded 236 passing backend cases and successful corrected frontend build/lint establish a useful verification baseline for the completed behavior; they do not change the status of deferred requirements.
+\begin{table}[H]\centering\caption{Prioritized future enhancements}
+\begin{tabularx}{\linewidth}{p{.30\linewidth}p{.15\linewidth}Y}
+\toprule Enhancement & Priority & Purpose\\\midrule
+Question-paper approval & High & Controlled confidential authoring, approval and release.\\
+Revaluation & High & Formal application, reassessment and audited revised publication.\\
+CGPA and moderation & High & Cross-term academic history and approved calculation policies.\\
+Official document verification & High & Trusted institutional signing and verification of grade cards and hall tickets.\\
+Specialized accreditation reports & Medium & Institution-specific definitions and audited data aggregation.\\
+Production hardening & High & Deployment security, privacy, accessibility, monitoring, backup and recovery.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Concluding remarks}
+The implemented prototype provides a coherent foundation for further development as a higher-education ERP module. AI-assisted engineering accelerated development while real tests, database observations and human review supplied evidence of correctness. The project's limitations are documented explicitly so that the final submission demonstrates both accomplishment and sound software engineering judgment.

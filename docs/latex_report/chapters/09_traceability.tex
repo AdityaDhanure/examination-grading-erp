@@ -1,0 +1,110 @@
+\chapter{Requirements Traceability Matrix}\label{ch:rtm}
+The original Tutorial 3 RTM contains one chain for each of twenty-four designed functional requirements and two chains per stakeholder requirement/use case. The original IDs are preserved. The implementation assessment is not a claim of institutional stakeholder acceptance; the source repository contains the detailed CSV with test references and local execution evidence.
+
+
+\begin{table}[H]\centering\caption{Traceability interpretation}
+\begin{tabularx}{\linewidth}{p{.35\linewidth}p{.19\linewidth}Y}
+\toprule Metric & Count & Interpretation\\\midrule
+Original stakeholder requirements & 12 & Each has two candidate requirement paths.\\
+User stories / FRs / ACs / designed TCs & 24 each & Every original design chain is represented.\\
+Implemented in demo & 14 (58.3\%) & Core demo behavior exists according to the scope assessment.\\
+Partial & 6 (25.0\%) & Some original behavior is not established.\\
+Not implemented & 4 (16.7\%) & Paper approval and revaluation requirements.\\
+Structural linkage coverage & 24/24 (100\%) & Representation in RTM, not a test pass rate.\\
+\bottomrule\end{tabularx}\end{table}
+
+Requirement-to-test execution coverage must not be inferred from the number of tests that passed. One implementation test can support more than one requirement, and a single passing test cannot prove every condition of an original acceptance criterion. The candidate RTM also includes institutional policy assumptions that have not received approval.
+
+
+\clearpage
+\section{Original bidirectional identifier chains}
+\begin{table}[H]\centering\caption{Preserved Tutorial 3 design chains 01--12}
+\begin{tabularx}{\linewidth}{*{6}{>{\centering\arraybackslash}X}}
+\toprule SR & Story & FR & UC & AC & Test\\\midrule
+SR-EG-01 & US-EG-001 & FR-EG-001 & UC-EG-01 & AC-EG-001 & TC-EG-001\\
+SR-EG-01 & US-EG-002 & FR-EG-002 & UC-EG-01 & AC-EG-002 & TC-EG-002\\
+SR-EG-02 & US-EG-003 & FR-EG-003 & UC-EG-02 & AC-EG-003 & TC-EG-003\\
+SR-EG-02 & US-EG-004 & FR-EG-004 & UC-EG-02 & AC-EG-004 & TC-EG-004\\
+SR-EG-03 & US-EG-005 & FR-EG-005 & UC-EG-03 & AC-EG-005 & TC-EG-005\\
+SR-EG-03 & US-EG-006 & FR-EG-006 & UC-EG-03 & AC-EG-006 & TC-EG-006\\
+SR-EG-04 & US-EG-007 & FR-EG-007 & UC-EG-04 & AC-EG-007 & TC-EG-007\\
+SR-EG-04 & US-EG-008 & FR-EG-008 & UC-EG-04 & AC-EG-008 & TC-EG-008\\
+SR-EG-05 & US-EG-009 & FR-EG-009 & UC-EG-05 & AC-EG-009 & TC-EG-009\\
+SR-EG-05 & US-EG-010 & FR-EG-010 & UC-EG-05 & AC-EG-010 & TC-EG-010\\
+SR-EG-06 & US-EG-011 & FR-EG-011 & UC-EG-06 & AC-EG-011 & TC-EG-011\\
+SR-EG-06 & US-EG-012 & FR-EG-012 & UC-EG-06 & AC-EG-012 & TC-EG-012\\
+\bottomrule\end{tabularx}\end{table}
+
+\begin{table}[H]\centering\caption{Preserved Tutorial 3 design chains 13--24}
+\begin{tabularx}{\linewidth}{*{6}{>{\centering\arraybackslash}X}}
+\toprule SR & Story & FR & UC & AC & Test\\\midrule
+SR-EG-07 & US-EG-013 & FR-EG-013 & UC-EG-07 & AC-EG-013 & TC-EG-013\\
+SR-EG-07 & US-EG-014 & FR-EG-014 & UC-EG-07 & AC-EG-014 & TC-EG-014\\
+SR-EG-08 & US-EG-015 & FR-EG-015 & UC-EG-08 & AC-EG-015 & TC-EG-015\\
+SR-EG-08 & US-EG-016 & FR-EG-016 & UC-EG-08 & AC-EG-016 & TC-EG-016\\
+SR-EG-09 & US-EG-017 & FR-EG-017 & UC-EG-09 & AC-EG-017 & TC-EG-017\\
+SR-EG-09 & US-EG-018 & FR-EG-018 & UC-EG-09 & AC-EG-018 & TC-EG-018\\
+SR-EG-10 & US-EG-019 & FR-EG-019 & UC-EG-10 & AC-EG-019 & TC-EG-019\\
+SR-EG-10 & US-EG-020 & FR-EG-020 & UC-EG-10 & AC-EG-020 & TC-EG-020\\
+SR-EG-11 & US-EG-021 & FR-EG-021 & UC-EG-11 & AC-EG-021 & TC-EG-021\\
+SR-EG-11 & US-EG-022 & FR-EG-022 & UC-EG-11 & AC-EG-022 & TC-EG-022\\
+SR-EG-12 & US-EG-023 & FR-EG-023 & UC-EG-12 & AC-EG-023 & TC-EG-023\\
+SR-EG-12 & US-EG-024 & FR-EG-024 & UC-EG-12 & AC-EG-024 & TC-EG-024\\
+\bottomrule\end{tabularx}\end{table}
+
+The same identifiers support forward tracing from the stakeholder requirement to the designed test and backward tracing from a designed test to the original business goal. These tables preserve the design chain; the following tables map it to implementation and representative tests.
+
+
+\clearpage
+\section{Implementation mapping: requirements 01--08}
+\begin{table}[H]\centering\caption{Implementation traceability 01--08}
+\begin{tabularx}{\linewidth}{p{.16\linewidth}p{.15\linewidth}Y Y}
+\toprule FR ID & Scope & Implementation and limitation & Representative test(s)\\\midrule
+FR-EG-001 & Partial & Term/draft configuration; programme/component context separate. & test\_\allowbreak{}create\_\allowbreak{}examination\\
+FR-EG-002 & Implemented & Reject invalid/duplicate setup and unauthorized role. & test\_\allowbreak{}duplicate\_\allowbreak{}examination; test\_\allowbreak{}invalid\_\allowbreak{}term\\
+FR-EG-003 & Partial & Course-based scheduling, conflict/capacity checks; no dedicated cohorts. & test\_\allowbreak{}create\_\allowbreak{}schedule; test\_\allowbreak{}publish\_\allowbreak{}examination\\
+FR-EG-004 & Implemented & Reject clashes, invalid times/capacity and locked schedules. & test\_\allowbreak{}room\_\allowbreak{}conflict; test\_\allowbreak{}student\_\allowbreak{}timetable\_\allowbreak{}conflict\\
+FR-EG-005 & Implemented & Supplied attendance, fee and registration rules; no live integration. & test\_\allowbreak{}eligibility\_\allowbreak{}decision\\
+FR-EG-006 & Implemented & Missing rules/evidence, unauthorized operations and locked rule guards. & test\_\allowbreak{}evaluate\_\allowbreak{}without\_\allowbreak{}rule; test\_\allowbreak{}student\_\allowbreak{}cannot\_\allowbreak{}evaluate\\
+FR-EG-007 & Partial & Issue eligible ticket, ownership and PDF; official verification not established. & test\_\allowbreak{}generate\_\allowbreak{}hall\_\allowbreak{}ticket; test\_\allowbreak{}hall\_\allowbreak{}ticket\_\allowbreak{}pdf\_\allowbreak{}download\\
+FR-EG-008 & Implemented & Duplicate, ineligible, other-student and revoked ticket protection. & test\_\allowbreak{}duplicate\_\allowbreak{}hall\_\allowbreak{}ticket; test\_\allowbreak{}revoked\_\allowbreak{}ticket\_\allowbreak{}cannot\_\allowbreak{}download\\
+\bottomrule\end{tabularx}\end{table}
+
+Test names refer to representative implementation checks, not one-to-one execution of the original designed TC. The local stage-16 implementation\_rtm.csv records exact existing/unlocated references and execution evidence. All stakeholder validation remains candidate.
+
+
+\clearpage
+\section{Implementation mapping: requirements 09--16}
+\begin{table}[H]\centering\caption{Implementation traceability 09--16}
+\begin{tabularx}{\linewidth}{p{.16\linewidth}p{.15\linewidth}Y Y}
+\toprule FR ID & Scope & Implementation and limitation & Representative test(s)\\\midrule
+FR-EG-009 & Not implemented & Question-paper setting/moderation and approval not established. & Not mapped\\
+FR-EG-010 & Not implemented & Question-paper authorization/state handling not established. & Not mapped\\
+FR-EG-011 & Implemented & Enter/bulk API marks for assigned courses; no spreadsheet import claimed. & test\_\allowbreak{}bulk\_\allowbreak{}marks\_\allowbreak{}entry; test\_\allowbreak{}update\_\allowbreak{}draft\_\allowbreak{}marks\\
+FR-EG-012 & Implemented & Range, absence, duplicate, enrollment, assignment validation. & test\_\allowbreak{}marks\_\allowbreak{}above\_\allowbreak{}maximum; test\_\allowbreak{}unassigned\_\allowbreak{}faculty\\
+FR-EG-013 & Implemented & Complete submission and locks. & test\_\allowbreak{}submit\_\allowbreak{}complete\_\allowbreak{}marks; test\_\allowbreak{}submitted\_\allowbreak{}marks\_\allowbreak{}locked\\
+FR-EG-014 & Implemented & Reject incomplete submissions and locked edits. & test\_\allowbreak{}incomplete\_\allowbreak{}marks\_\allowbreak{}submission; test\_\allowbreak{}approved\_\allowbreak{}marks\_\allowbreak{}locked\\
+FR-EG-015 & Implemented & Review and approve/return marks/results in consolidated role model. & test\_\allowbreak{}approve\_\allowbreak{}submission; test\_\allowbreak{}approve\_\allowbreak{}result\\
+FR-EG-016 & Implemented & Reject unauthorized or invalid-state approval and missing return reason. & test\_\allowbreak{}faculty\_\allowbreak{}cannot\_\allowbreak{}approve; test\_\allowbreak{}approve\_\allowbreak{}draft\\
+\bottomrule\end{tabularx}\end{table}
+
+Test names refer to representative implementation checks, not one-to-one execution of the original designed TC. The local stage-16 implementation\_rtm.csv records exact existing/unlocated references and execution evidence. All stakeholder validation remains candidate.
+
+
+\clearpage
+\section{Implementation mapping: requirements 17--24}
+\begin{table}[H]\centering\caption{Implementation traceability 17--24}
+\begin{tabularx}{\linewidth}{p{.16\linewidth}p{.15\linewidth}Y Y}
+\toprule FR ID & Scope & Implementation and limitation & Representative test(s)\\\midrule
+FR-EG-017 & Partial & Configured weighted grades, credits and SGPA; CGPA/moderation not established. & test\_\allowbreak{}calculate\_\allowbreak{}result; test\_\allowbreak{}create\_\allowbreak{}scheme\\
+FR-EG-018 & Implemented & Reject invalid bands/incomplete assessment or unauthorized calculation. & test\_\allowbreak{}grade\_\allowbreak{}band\_\allowbreak{}gap; test\_\allowbreak{}incomplete\_\allowbreak{}weightage\\
+FR-EG-019 & Partial & Publish approved results; grade-card PDF, not official signed transcript. & test\_\allowbreak{}publish\_\allowbreak{}result; test\_\allowbreak{}student\_\allowbreak{}published\_\allowbreak{}result\_\allowbreak{}access\\
+FR-EG-020 & Implemented & Reject premature publication, published recalculation and draft/other-student access. & test\_\allowbreak{}publish\_\allowbreak{}before\_\allowbreak{}approval; test\_\allowbreak{}student\_\allowbreak{}cannot\_\allowbreak{}view\_\allowbreak{}draft\\
+FR-EG-021 & Not implemented & Student revaluation request/status/outcome workflow absent. & Not mapped\\
+FR-EG-022 & Not implemented & Revaluation permission/deadline/state guard not established. & Not mapped\\
+FR-EG-023 & Partial & Academic, eligibility and published-result analytics and CSV; no specialized accreditation. & test\_\allowbreak{}academic\_\allowbreak{}summary; test\_\allowbreak{}published\_\allowbreak{}result\_\allowbreak{}analytics\_\allowbreak{}and\_\allowbreak{}csv\\
+FR-EG-024 & Implemented & Manager-only reporting, filter errors and protected audit. & test\_\allowbreak{}reports\_\allowbreak{}reject\_\allowbreak{}non\_\allowbreak{}managers; test\_\allowbreak{}audit\_\allowbreak{}logs\_\allowbreak{}admin\_\allowbreak{}only\\
+\bottomrule\end{tabularx}\end{table}
+
+Test names refer to representative implementation checks, not one-to-one execution of the original designed TC. The local stage-16 implementation\_rtm.csv records exact existing/unlocated references and execution evidence. All stakeholder validation remains candidate.
+

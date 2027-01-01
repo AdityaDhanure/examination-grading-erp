@@ -1,0 +1,168 @@
+\chapter{Software Testing and Verification}\label{ch:testing}
+\section{Testing objectives and verification strategy}
+Testing addresses the correctness of the examination workflow, integrity of academic data, authorization, and publication of student-visible records. The system is particularly sensitive to incorrect grades and premature result visibility. A successful API response alone is therefore insufficient: tests must also verify persisted state, state transitions, relevant access restrictions and errors.
+\begin{table}[H]\centering\caption{Testing levels and evidence}
+\begin{tabularx}{\linewidth}{p{.24\linewidth}YY}
+\toprule Level & Objective & Evidence available in project\\\midrule
+Unit & Validate deterministic calculation and security helper behavior. & Password, JWT and grading utility test files.\\
+API/integration & Exercise HTTP requests through routing, validation, business services and database access. & Pytest API suites for implemented modules.\\
+Database & Confirm persistent schema, data and migration compatibility. & PostgreSQL inspection, Alembic check and schema verification.\\
+Regression & Detect unintended changes while extending features. & Historical suite executions and final 236-case run.\\
+Frontend & Detect TypeScript compilation and lint errors. & Production Vite build and ESLint verification.\\
+Manual acceptance & Validate role-specific usability, PDF display and realistic demo data. & User-selected actual screenshots and a repeatable checklist.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+The implementation uses pytest, FastAPI TestClient and SQLAlchemy sessions. Test fixtures produce controlled records and an authentication context for different roles. Test transactions are intended to isolate fixture changes from the development dataset; test credentials are distinct from the real administrator password. The regression suite must not be pointed at an uncontrolled production database.
+\section{Test design approach}
+Equivalence partitions distinguish valid and invalid records, accessible and inaccessible resources, approved and unapproved marks, and published and unpublished results. Boundary-value tests target attendance thresholds, minimum marks, allowed maximum marks, weightage limits and grade-band endpoints. State-transition tests verify that an allowed transition succeeds and that an illegal transition is rejected. Negative cases are as important as valid workflow execution.
+\clearpage
+\section{Authentication and access control}
+\begin{longtable}{p{.29\linewidth}p{.36\linewidth}p{.27\linewidth}}
+\caption{Representative authentication and user tests}\\
+\toprule Test scenario & Input and action & Expected behavior\\\midrule\endfirsthead
+\toprule Test scenario & Input and action & Expected behavior\\\midrule\endhead
+\bottomrule\endfoot
+Valid login & Correct email and password for an active role. & Token and sanitized profile returned.\\
+Incorrect password & Submit incorrect password for a valid account. & Authentication rejected; failure audited.\\
+Unknown account & Submit an unregistered email. & Authentication rejected.\\
+Inactive account & Authenticate an account deactivated by administrator. & Access denied.\\
+Normalized email & Use an uppercase equivalent email. & Same matching account.\\
+Unauthenticated profile & Request profile without bearer credential. & HTTP 401.\\
+Tampered/expired token & Alter signature or use expired test token. & Rejected by token decoder.\\
+Salt randomness & Hash same password twice. & Distinct Argon2id representations.\\
+Password verification & Verify correct, incorrect, empty and invalid-hash inputs. & Only correct nonempty credential succeeds.\\
+Duplicate user & Create another account with the same normalized email. & Conflict, no duplicate record.\\
+Role escalation & Request administration API as faculty/student. & HTTP 403.\\
+Self-deactivation & Administrator attempts to disable own account. & Operation rejected.\\
+Change password & Submit correct old password and valid new password. & New hash stored; old password no longer authenticates.\\
+Invalid change & Wrong current password, identical replacement or short replacement. & Validation or business-rule failure.\\
+\end{longtable}
+Historical examples include \texttt{test\_\allowbreak{}successful\_\allowbreak{}login}, \texttt{test\_\allowbreak{}tampered\_\allowbreak{}token}, \texttt{test\_\allowbreak{}random\_\allowbreak{}salt}, \texttt{test\_\allowbreak{}admin\_\allowbreak{}cannot\_\allowbreak{}deactivate\_\allowbreak{}self} and \texttt{test\_\allowbreak{}change\_\allowbreak{}password}. The access model checks the account as well as the token. An account that becomes inactive cannot continue acting merely because a token has an unexpired signature.
+\clearpage
+\section{Examination, eligibility and hall-ticket scenarios}
+\begin{longtable}{p{.29\linewidth}p{.36\linewidth}p{.27\linewidth}}
+\caption{Representative examination and eligibility scenarios}\\
+\toprule Scenario & Input and action & Expected behavior\\\midrule\endfirsthead
+\toprule Scenario & Input and action & Expected behavior\\\midrule\endhead\bottomrule\endfoot
+Invalid term & Create an examination for a nonexistent term. & Reject.\\
+Date outside term & Create examination beyond academic term date range. & Reject.\\
+Duplicate course schedule & Add same course to an examination a second time. & Conflict.\\
+Invalid time & End time not after start time. & Reject.\\
+Insufficient capacity & Select a room smaller than enrolled population. & Reject.\\
+Room overlap & Schedule conflicting sessions in same room. & Conflict.\\
+Student overlap & Two courses share enrolled students at overlapping times. & Conflict.\\
+Non-overlap & Schedule courses in disjoint time intervals. & Accept.\\
+Empty examination & Publish without schedules. & Reject.\\
+Published schedule protection & Try to change already published schedule through ordinary editing path. & Reject unless authorized correction workflow applies.\\
+Attendance boundary & Evaluate 75 percent against minimum 75 percent. & Eligible when other requirements pass.\\
+Below threshold & Evaluate 74 percent against minimum 75 percent. & Ineligible.\\
+Uncleared dues & Attendance sufficient, required fee/clearance condition fails. & Ineligible.\\
+Missing evidence & Attendance or required clearance missing. & Ineligible under modeled requirement.\\
+Duplicate ticket & Issue a second ticket while existing ticket is issued. & Reject.\\
+Partial eligibility & Some scheduled subjects are eligible. & Ticket includes eligible subjects only.\\
+Ticket isolation & Student requests another student's ticket. & Access denied.\\
+Revocation/reissue & Authorized user revokes and regenerates ticket. & State transition audited.\\
+\end{longtable}
+The tests establish behavior for the fixtures used. They do not independently certify attendance policy or capacity data supplied by the institution.
+\clearpage
+\section{Assessment, grading and result scenarios}
+\begin{longtable}{p{.29\linewidth}p{.36\linewidth}p{.27\linewidth}}
+\caption{Representative grading and marks scenarios}\\
+\toprule Scenario & Input and action & Expected behavior\\\midrule\endfirsthead
+\toprule Scenario & Input and action & Expected behavior\\\midrule\endhead\bottomrule\endfoot
+Duplicate component & Same component identifier within applicable examination/course. & Conflict.\\
+Maximum marks & Input above component maximum or below zero. & Reject.\\
+Absent student & Mark absence without numeric marks. & Accepted under absence rule.\\
+Absence with marks & Mark absence and also enter numeric marks. & Reject.\\
+Enrollment validation & Enter marks for unenrolled student. & Reject.\\
+Unassigned faculty & Try marks operation for unassigned course. & Reject.\\
+Incomplete marks & Submit component missing expected students. & Reject.\\
+Submitted marks & Try changing locked submission. & Reject.\\
+Approval authority & Faculty attempts own approval. & HTTP 403.\\
+Return and resubmit & Exam Cell returns with remarks; faculty revises. & Valid review cycle.\\
+Weightage above 100 & Add component exceeding total weightage. & Reject.\\
+Grade band gap or overlap & Create disjoint coverage or overlapping bands. & Reject.\\
+Grade point beyond maximum & Scheme contains larger grade point than declared maximum. & Reject.\\
+Incomplete weightage & Try to calculate when approved components do not cover 100 percent. & Conflict.\\
+Draft recalculation & Recompute eligible draft result after valid assessment. & Existing result updated.\\
+Publish before approval & Publish draft directly. & Conflict.\\
+Published result protection & Attempt to recalculate published result. & Conflict.\\
+Student result scope & Student reads own published result; tries another or draft. & Own published only.\\
+\end{longtable}
+An earlier automated calculation fixture explicitly expected 80 percent, letter grade A+, SGPA 9. This is the outcome of that fixture's grading scheme and assessment data, not proof that every institution uses those grade bands.
+\clearpage
+\section{Regression evolution}
+\begin{table}[H]\centering\caption{Recorded full-suite checkpoints}
+\begin{tabularx}{\linewidth}{p{.31\linewidth}p{.16\linewidth}Y}
+\toprule Checkpoint & Passed & Significance\\\midrule
+Authentication security & 22 & Password and JWT helper foundation.\\
+Eligibility/hall ticket & 117 & Authentication, users, examination and eligibility integration.\\
+Assessment & 150 & Assessment component, marks submission and approval.\\
+Grading/results & 202 & Decimal grading utility and result lifecycle.\\
+Administrative controls & 211 & Corrected administrative controls and regression fixtures.\\
+Stage 16 release & 236 & Recorded final backend regression after subsequent reports and integration work.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=.037cm,y=.66cm]
+\foreach \n/\v/\lab in {5/22/Security,4/117/Eligibility,3/150/Assessment,2/202/Results,1/211/Admin controls,0/236/Release}{
+\fill[navy!78] (0,\n) rectangle (\v,\n+.48);
+\node[anchor=east,font=\small] at (-4,\n+.24) {\lab};
+\node[anchor=west,font=\small] at (\v+2,\n+.24) {\v};
+}
+\end{tikzpicture}
+\caption{Growth of the recorded passing regression suite (not a measure of feature completion).}
+\end{figure}
+Earlier security statement coverage was 92 percent over password and token helpers. At the 117-test checkpoint, aggregate coverage of the selected services, repositories, routers and security packages was reported as 89 percent. The 150-test run reported 90 percent for the selected packages, and the 202-test run reported 90 percent including the grading utility. The final 236-case run was not a reported coverage measurement; its pass count must not be confused with final line or branch coverage.
+\section{Local test-case inventory}
+The optional module-level summary is generated from the project's actual local test-case CSV when supplied to the evidence preparation script. It is not derived from an assumed uniform set of cases.
+\input{evidence/test_details.tex}
+\clearpage
+\section{Release verification results}
+\begin{table}[H]\centering\caption{Recorded release verification and follow-up}
+\begin{tabularx}{\linewidth}{p{.25\linewidth}p{.17\linewidth}Y}
+\toprule Check & Result & Evidence and interpretation\\\midrule
+Backend regression & PASS & 236 passed, 1 warning in 88.20 seconds.\\
+Production build (initial) & PASS & Vite completed build with 2342 modules transformed.\\
+Frontend lint (initial) & FAIL & Three React effect violations across grading and results screens.\\
+Production build (corrected) & PASS & 2342 modules transformed, build completed in 369 ms (Vite output).\\
+Frontend lint (corrected) & PASS & ESLint reported no errors or warnings in the follow-up command.\\
+Backend after frontend fix & Not rerun & No backend source was changed by the recorded lint correction.\\
+Docker runtime & Not established here & Configuration exists; verify separately before claiming runtime success.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{lstlisting}[caption={Recorded backend release summary (excerpt)}]
+236 passed, 1 warning in 88.20s (0:01:28)
+\end{lstlisting}
+The warning concerns use of httpx with the recorded Starlette TestClient version; this is a non-blocking deprecation message, not a failing test. Dependency updates require their own compatibility verification.
+\begin{table}[H]\centering\caption{Corrected production build output}
+\begin{tabularx}{\linewidth}{Yrr}
+\toprule Output & Size (kB) & Gzip (kB)\\\midrule
+index.html & 0.47 & 0.31\\
+Compiled stylesheet & 34.49 & 7.76\\
+Compiled JavaScript & 459.50 & 136.58\\\bottomrule
+\end{tabularx}
+\end{table}
+These build measurements indicate artifact size and successful compilation, not browser response time, throughput or load capacity.
+\clearpage
+\section{Defect analysis and corrective action}
+\begin{longtable}{p{.25\linewidth}p{.33\linewidth}p{.34\linewidth}}
+\caption{Representative observed defects and resolution evidence}\\
+\toprule Observed defect & Diagnosis & Corrective action or verification\\\midrule\endfirsthead
+\toprule Observed defect & Diagnosis & Corrective action or verification\\\midrule\endhead\bottomrule\endfoot
+Results test collection failed & Import from sibling test module was not resolvable. & Use package-qualified import; subsequent full suite reported 202 passed.\\
+Academic data build failed & Generic table records inferred as unknown. & Supply explicit record typing at table boundary.\\
+Faculty could not manage marks & Login account, faculty profile and course assignment must correspond. & Administrative controls and correctly associated academic records are required.\\
+Grade calculation was rejected after approving marks & Approval alone does not imply all enrolled examination courses have approved components totaling 100 percent. & Inspect course/examination pairing, marks and weightages; user confirmed later progress.\\
+Hall-ticket preview blank & Browser preview and report delivery require compatible PDF generation and opening behavior. & Implement server-side PDF reporting and provide authenticated preview/download; verify visually on local data.\\
+Administrative regression failed & Existing fixtures and altered publication/selection rules no longer aligned. & Correct fixture compatibility without relaxing student ownership checks; 211 passed.\\
+Frontend lint violations & Three effects synchronously updated state during initialization. & Fix effect lifecycle and keep manual refresh separate; build/lint passed.\\
+\end{longtable}
+\section{Meaning of the test evidence}
+A green suite provides repeatable evidence for the selected code paths. It does not establish absolute security, production scalability, complete accessibility, correct live institute data or approval of the original institutional policies. Manual verification should follow Appendix A using the demo dataset, and screenshots should document observable successful and negative outcomes. The original requirements not implemented remain marked as such even if all implemented tests pass.
+
+
+Historical endpoint and build screenshots are indexed in Appendix~\ref{app:evidence}, Sections~\ref{evidence:setup} and \ref{evidence:auth}. These complement, but do not replace, the saved final verification output.

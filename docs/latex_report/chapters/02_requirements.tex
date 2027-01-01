@@ -1,0 +1,67 @@
+\chapter{Requirements Engineering and Scope}
+\section{Continuity with earlier assignments}
+The earlier requirements analysis and AI-assisted requirements engineering submissions are treated as design inputs, not as evidence that every feature exists. Tutorial 3 defined twelve business use cases and twenty-four linked functional requirements, each use case having a positive capability requirement and a corresponding guardrail requirement. The original identifier chain is preserved in Chapter~\ref{ch:rtm}. The four-role design used in the implemented software consolidates institutional roles such as Controller and HOD into permitted examination administration functions.
+\begin{table}[H]\centering\caption{Original use-case catalogue and release scope}
+\begin{tabularx}{\linewidth}{p{.16\linewidth}Y p{.21\linewidth}}
+\toprule Use case & User goal & Assessment\\\midrule
+UC-EG-01 & Configure examination cycle & Partial / demo\\
+UC-EG-02 & Publish examination timetable & Partial / demo\\
+UC-EG-03 & Verify examination eligibility & Demo\\
+UC-EG-04 & Issue hall ticket & Partial / demo\\
+UC-EG-05 & Manage question-paper approval & Not implemented\\
+UC-EG-06 & Record assessment marks & Demo\\
+UC-EG-07 & Submit marks for verification & Demo\\
+UC-EG-08 & Review and approve results & Demo\\
+UC-EG-09 & Compute grades and GPA & Partial\\
+UC-EG-10 & Publish results and transcripts & Partial\\
+UC-EG-11 & Request and resolve revaluation & Not implemented\\
+UC-EG-12 & Generate examination analytics & Partial / demo\\
+\bottomrule\end{tabularx}\end{table}
+The scope assessment is at the individual requirement level, not a binary score per use case. An implemented core workflow can still be partial relative to the original requirement when, for example, a formal verification mechanism or separate institutional role is absent.
+
+\clearpage
+\section{Functional specification of the demonstration}
+\begin{longtable}{p{.22\linewidth}p{.70\linewidth}}
+\caption{Functional behavior by subsystem}\\\toprule Subsystem & Externally observable behavior\\\midrule\endfirsthead
+\toprule Subsystem & Externally observable behavior\\\midrule\endhead
+Authentication & Users sign in with normalized email and password; valid accounts receive a bounded access token and profile; invalid or inactive accounts are rejected.\\
+User management & Administrator lists roles and accounts, creates accounts and changes account status; users can change their password. Administrative reset functionality is protected.\\
+Academic data & Authorized users manage academic master data, active terms, programmes, courses and appropriate student/faculty profiles and relationships.\\
+Examinations & Examination administration creates and schedules valid examinations, checks room capacity and conflicts, and publishes valid timetables.\\
+Eligibility & Authorized staff configure and evaluate rules using supplied attendance, fee and registration evidence. A missing required value is not automatic clearance.\\
+Hall tickets & Eligible scheduled subjects can be included in a ticket. Students retrieve issued tickets and downloaded PDFs; revoked tickets are restricted.\\
+Assessments & Components define maximum and passing marks and weightage. Faculty work is restricted to assigned courses.\\
+Marks & Valid enrolled students' marks are saved or updated as permitted; absent and pending states are distinct from a numeric mark.\\
+Submission and review & Complete submissions move to the review workflow; approval and return are protected operations; returned work can be corrected.\\
+Grading and results & Calculate from approved complete components, configured bands, credits and passing rules; review and publish valid results.\\
+Reporting & Authorized managers retrieve academic and examination summaries and export CSV; audit access is restricted.\\
+\bottomrule\end{longtable}
+\section{Design constraints}
+The application uses PostgreSQL as its relational source of truth. Frontend convenience checks are not treated as security controls; the API validates every protected request. Data and workflow changes are committed through the service layer, with constraints and conflict checks providing additional integrity protection.
+
+\clearpage
+\section{Non-functional requirements and verification limits}
+\begin{table}[H]\centering\caption{Non-functional requirements: implemented controls and outstanding validation}
+\begin{tabularx}{\linewidth}{p{.19\linewidth}Y p{.24\linewidth}}
+\toprule Area & Design response & Evidence status\\\midrule
+Access control & Role dependencies, active user checks and object ownership checks. & API regression evidence\\
+Confidentiality & Argon2id password hashes; private environment variables; no hash in response schemas. & Security/unit tests\\
+Integrity & Primary/foreign keys, uniqueness, checks, transactions, locked workflow states. & Schema and API tests\\
+Maintainability & Separately organized models, schemas, repositories, services and routers; typed frontend. & Source structure and build\\
+Auditability & Action, entity, actor and timestamp information for relevant events. & Selected audit tests\\
+Usability & Role-specific navigation, feedback on validation and loading, document download. & Manual checks required\\
+Performance & Use targeted indexes and bounded API operations where designed. & No formal load benchmark claimed\\
+Availability & Local application and optional persistent Docker volume. & Runtime acceptance separate\\
+Accessibility & Standard web controls and structured presentation. & No formal accessibility audit claimed\\
+\bottomrule
+\end{tabularx}\end{table}
+\section{Business rules}
+\begin{enumerate}
+\item Examinations must belong to a valid academic term and have dates within the permitted range.
+\item A course schedule must have a suitable active room, a valid local time interval and eligible academic roster context. Overlap and capacity conflicts are rejected.
+\item Eligibility decisions use the referenced rule and supplied evidence; missing required evidence results in a failed decision rather than a default pass.
+\item A mark for PRESENT status must be nonnegative and no greater than the component maximum; absent or pending entries must not masquerade as a present numerical score.
+\item Submitted and approved marks are protected; a result can be published only after its required review.
+\item Students may retrieve only their own permitted records; aggregate reports and audit records follow role restrictions.
+\end{enumerate}
+These rules summarize implementation behavior. Exact institutional exceptions or policy thresholds must be approved before deployment beyond the academic demonstration.

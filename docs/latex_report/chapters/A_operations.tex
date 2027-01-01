@@ -1,0 +1,64 @@
+\chapter{Demonstration and Reproduction Guide}
+\section{Suggested ten-minute practical demonstration}
+\begin{longtable}{p{.12\linewidth}p{.25\linewidth}p{.55\linewidth}}
+\caption{Live demonstration sequence}\\
+\toprule Time & Role or area & Demonstration action\\\midrule\endfirsthead
+\toprule Time & Role or area & Demonstration action\\\midrule\endhead\bottomrule\endfoot
+1 min & Architecture & Briefly explain React, FastAPI, PostgreSQL and the four roles.\\
+1 min & Admin & Show departments, programme, term, courses, enrolled students and faculty assignments.\\
+1 min & Exam Cell & Display an examination and timetable; show published state.\\
+1 min & Exam Cell & Show eligibility rules and evaluation, then issued hall ticket.\\
+1 min & Faculty & Sign in to an assigned faculty account; display marks and a submission.\\
+1 min & Exam Cell & Show reviewed/approved marks; demonstrate rejected invalid transition if safe.\\
+1 min & Exam Cell & Display grading scheme and calculated result, review/approve/publish.\\
+1 min & Student & Sign in and view own timetable, hall ticket and published grade card; open the generated PDF.\\
+1 min & Reports & Show aggregate report, CSV export and audit event view where authorized.\\
+1 min & Evidence & Show a saved test summary, corrected frontend verification, repository and release tag.\\
+\end{longtable}
+Do not alter a completed published result merely for visual evidence. Use the already prepared dataset for read-only demonstrations and a dedicated draft examination for negative-case demonstrations. The roles used in the demonstration must map to active faculty and student profiles and the relevant course/term associations.
+\section{Manual user acceptance checklist}
+\begin{itemize}
+\item Admin can manage the academic master records and account access; faculty and students cannot access unrestricted administrative data.
+\item The examination timetable is meaningful for enrolled students and does not expose another student's private result.
+\item Eligible students receive correct subject entries in the hall ticket; the PDF opens and shows legible content.
+\item Faculty are assigned to the selected course and can save and submit complete marks; unassigned faculty cannot perform the same action.
+\item All relevant assessment components are approved and their weightages sum correctly; calculated results match the selected scheme.
+\item Only approved published results are visible under student results and the grade-card PDF contains the appropriate student and examination details.
+\item Report and audit views exclude unauthorized data; the CSV export can be opened safely.
+\end{itemize}
+These are manual checkpoints, not automatically marked passes. Record actual observations or screenshots from the local demonstration.
+\section{Repository evidence inventory}
+\begin{longtable}{p{.42\linewidth}p{.50\linewidth}}
+\caption{Files and directories used for reproduction}\\
+\toprule Path or artifact & Purpose\\\midrule\endfirsthead
+\toprule Path or artifact & Purpose\\\midrule\endhead\bottomrule\endfoot
+\texttt{backend/app/models/} & Persistent SQLAlchemy entities grouped by domain.\\
+\texttt{backend/alembic/} & Migration environment and initial version.\\
+\texttt{backend/app/services/} & Service-level workflow and business rules.\\
+\texttt{backend/app/routers/} & HTTP interfaces with typed data and dependencies.\\
+\texttt{backend/app/security/} & Password, JWT and authorization helpers.\\
+\texttt{backend/app/utils/grading.py} & Decimal-based grading calculation utilities.\\
+\texttt{backend/scripts/} & Seed, schema and verification scripts.\\
+\texttt{backend/tests/} & Unit and API/integration regression tests.\\
+\texttt{frontend/src/} & React/TypeScript pages, components, API client and authentication context.\\
+\texttt{docs/database/} & Schema preview, migration SQL, database evidence.\\
+\texttt{docs/diagrams/} & Relational diagram artifacts.\\
+\texttt{docs/requirements/} & Implementation RTM and traceability explanation.\\
+\texttt{docs/testing/} & Saved test results, final test-case and verification evidence.\\
+\texttt{docs/release/} & Release checklist and associated documentation.\\
+\texttt{docs/ai-prompts/} & Human--AI development prompt history.\\
+\texttt{docs/screenshots/} & Historical images selected by the author.\\
+\texttt{docs/latex\_report/} & Editable report folder after local extraction.\\
+\end{longtable}
+\section{Useful viva questions}
+\textbf{Why PostgreSQL and Alembic?} PostgreSQL enforces relational integrity; Alembic makes schema changes reproducible and versioned rather than dependent on manually creating tables.
+
+\textbf{Why a service layer?} Routing handles HTTP concerns, while services centralize workflow validation and transaction behavior. Repositories help isolate data access.
+
+\textbf{Why separate faculty from Exam Cell?} The faculty enters and submits marks. Review authority must be protected from the ordinary entry role, preventing uncontrolled publication.
+
+\textbf{Why use Decimal for grading?} Decimal arithmetic supports explicit precision and rounding in weighted marks and grade calculations; binary floating-point representation can introduce distracting rounding issues.
+
+\textbf{What is the distinction between a test and a requirement?} A test checks selected behavior. A requirement states a desired rule. Traceability relates tests and rules; passing a test suite does not prove unimplemented rules.
+\section{Reproducing this LaTeX report}
+The accompanying source project contains \texttt{main.tex}, chapter files, screenshot folders and a small Python helper for optional local evidence. The report compiles without external images and adds actual selected images automatically when they are supplied. For a complete evidence-bearing submission, populate the screenshot folder and compile again. The README provides commands for copying the 30 named files directly from the existing screenshot directory and compiling locally or on Overleaf.
