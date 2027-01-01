@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 
 from app.config.settings import settings
 from app.routers.system import router as system_router
+from app.routers.administration import router as administration_router
 from app.routers.auth import router as auth_router
 from app.routers.users import router as users_router
 from app.routers.academic import router as academic_router
@@ -79,3 +80,5 @@ def root():
             "and Grading ERP API"
         ),
     }
+
+app.include_router(administration_router)

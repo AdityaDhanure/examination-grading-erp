@@ -1,0 +1,10 @@
+.admin-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,235px),1fr)); gap: 16px; margin: 12px 0 18px; }
+.admin-fields label,.admin-reason { display: flex; flex-direction: column; gap: 7px; font-weight: 500; font-size: .875rem; }
+.admin-fields input,.admin-fields select,.admin-reason textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; min-height: 42px; border: 1px solid #9ca3af; border-radius: 6px; background: transparent; color: inherit; font: inherit; }
+.admin-fields select option { background: #fff; color: #111827; }
+.admin-fields input:focus,.admin-fields select:focus,.admin-reason textarea:focus { outline: 2px solid #2563eb; outline-offset: 1px; }
+.admin-actions,.admin-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.admin-note { font-size: .875rem; line-height: 1.6; opacity: .8; }
+.admin-success { border: 1px solid #16a34a; padding: 12px; border-radius: 6px; }
+.admin-reason { margin: 16px 0; max-width: 680px; }
+.admin-reason textarea { min-height: 85px; resize: vertical; }

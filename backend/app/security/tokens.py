@@ -1,5 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
+import hashlib
+import hmac
 
 import jwt
 from jwt.exceptions import InvalidTokenError
@@ -30,9 +32,29 @@ def get_signing_key() -> str:
     return secret
 
 
+def password_token_binding(password_hash: str) -> str:
+    """Derive a token/session marker without exposing the stored password hash."""
+    return hmac.new(
+        get_signing_key().encode("utf-8"),
+        ("erp-password-v1:" + password_hash).encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def token_matches_password(payload: dict, password_hash: str) -> bool:
+    binding = payload.get("pwdv")
+    return (
+        isinstance(binding, str)
+        and binding.isascii()
+        and hmac.compare_digest(binding, password_token_binding(password_hash))
+    )
+
+
 def create_access_token(
     user_id: int,
     expires_delta: timedelta | None = None,
+    *,
+    password_hash: str | None = None,
 ) -> str:
     """Create a signed JWT access token."""
 
@@ -58,6 +80,9 @@ def create_access_token(
         "aud": TOKEN_AUDIENCE,
         "type": "access",
     }
+
+    if password_hash is not None:
+        payload["pwdv"] = password_token_binding(password_hash)
 
     return jwt.encode(
         payload,

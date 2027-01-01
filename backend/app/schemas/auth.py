@@ -155,25 +155,6 @@ class MessageResponse(BaseModel):
     message: str
 
 
-
-class UserStatusUpdateRequest(BaseModel):
-
-    is_active: bool
-
-
-class PasswordChangeRequest(BaseModel):
-
-    current_password: SecretStr = Field(
-        min_length=1,
-        max_length=128,
-    )
-
-    new_password: SecretStr = Field(
-        min_length=12,
-        max_length=128,
-    )
-
-
-class MessageResponse(BaseModel):
-
-    message: str
+# Backward-compatible names using the same validated schemas.
+UserStatusUpdateRequest = UserStatusRequest
+PasswordChangeRequest = ChangePasswordRequest

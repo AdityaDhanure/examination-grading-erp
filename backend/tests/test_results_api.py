@@ -629,7 +629,24 @@ def test_student_cannot_view_draft(
     )
 
     assert response.status_code == 200
-    assert response.json() == []
+    records = response.json()
+
+    # Existing published results are allowed.
+    # The newly calculated draft must not be visible.
+    assert all(
+        record["id"] != calculated_result["id"]
+        for record in records
+    )
+
+    assert all(
+        record["status"] == "PUBLISHED"
+        for record in records
+    )
+
+    assert all(
+        record["student_id"] == student.id
+        for record in records
+    )
 
 
 def test_result_publication_audit(

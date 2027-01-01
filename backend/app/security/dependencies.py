@@ -14,6 +14,7 @@ from app.security.roles import RoleCode
 from app.security.tokens import (
     TokenValidationError,
     decode_access_token,
+    token_matches_password,
 )
 
 
@@ -74,6 +75,9 @@ def get_current_user(
     user = repository.get_user_by_id(user_id)
 
     if user is None or not user.is_active:
+        raise unauthorized_exception()
+
+    if not token_matches_password(payload, user.password_hash):
         raise unauthorized_exception()
 
     return user

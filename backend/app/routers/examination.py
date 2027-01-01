@@ -234,6 +234,7 @@ def publish_examination(
     examination_id: int,
     current_user: ExamUser,
     db: DatabaseSession,
+    require_complete: bool = False,
 ):
     return execute_operation(
         db,
@@ -241,6 +242,7 @@ def publish_examination(
         .publish_examination(
             examination_id,
             current_user,
+            require_complete=require_complete,
         ),
     )
 

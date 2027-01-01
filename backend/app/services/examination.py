@@ -322,6 +322,9 @@ class ExaminationService:
             schedule.examination_id
         )
 
+        from app.services.administration import ensure_schedule_editable
+        ensure_schedule_editable(self.db, schedule)
+
         self.validate_schedule(
             examination,
             schedule.course_id,
@@ -349,6 +352,7 @@ class ExaminationService:
         self,
         examination_id,
         actor,
+        require_complete=False,
     ):
 
         self.repository.lock_scheduling()
@@ -363,6 +367,17 @@ class ExaminationService:
                 "can be published.",
                 409,
             )
+
+        from app.services.administration import completeness, was_reopened
+
+        if require_complete or was_reopened(self.db, examination.id):
+            report = completeness(self.db, examination)
+            if not report["complete"]:
+                missing = ", ".join(course["code"] for course in report["missing_courses"])
+                raise ExaminationError(
+                    "Timetable is incomplete. Missing courses: " + (missing or "No active enrolled courses."),
+                    409,
+                )
 
         schedules = [
             schedule

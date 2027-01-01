@@ -82,7 +82,34 @@ def eligibility_data(
 
     db_session.flush()
 
-    exam_date = term.end_date - timedelta(days=7)
+    from app.models.examination import ExaminationSchedule
+
+    # Avoid conflicts with existing examination schedules.
+    occupied_dates = set(
+        db_session.scalars(
+            select(ExaminationSchedule.exam_date).where(
+                ExaminationSchedule.exam_date >= term.start_date,
+                ExaminationSchedule.exam_date <= term.end_date,
+            )
+        ).all()
+    )
+
+    exam_date = term.end_date - timedelta(days=2)
+
+    while exam_date >= term.start_date:
+
+        if all(
+            exam_date + timedelta(days=index)
+            not in occupied_dates
+            for index in range(3)
+        ):
+            break
+
+        exam_date -= timedelta(days=1)
+
+    assert exam_date >= term.start_date, (
+        "No conflict-free examination period available."
+    )
 
     response = client.post(
         EXAMS,

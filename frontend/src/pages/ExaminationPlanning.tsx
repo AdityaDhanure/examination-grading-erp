@@ -335,7 +335,7 @@ export default function ExaminationPlanning() {
 
     await execute(async () => {
       await api.post(
-        `/examinations/${selectedExam.id}/publish`
+        `/examinations/${selectedExam.id}/publish?require_complete=true`
       );
 
       setShowScheduleForm(false);
