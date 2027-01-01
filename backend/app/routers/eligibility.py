@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
@@ -236,6 +236,35 @@ def get_ticket(
         lambda: EligibilityService(db).ticket_details(
             ticket_id
         ),
+    )
+
+
+@router.get(
+    "/hall-tickets/{ticket_id}/pdf",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}}},
+)
+def download_ticket_pdf(
+    ticket_id: int,
+    current_user: CurrentUser,
+    db: DatabaseSession,
+):
+    # Reuse the exact access and student-ownership rules of the detail API.
+    detail = get_ticket(ticket_id, current_user, db)
+    ticket = HallTicketDetailResponse.model_validate(
+        detail, from_attributes=True
+    ).model_dump()
+    if ticket["status"] != "ISSUED":
+        raise HTTPException(409, "Only issued hall tickets can be downloaded.")
+
+    from app.services.hall_ticket_pdf import build_hall_ticket_pdf
+    return Response(
+        content=build_hall_ticket_pdf(ticket),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="hall-ticket-{ticket_id}.pdf"',
+            "Cache-Control": "no-store",
+        },
     )
 
 

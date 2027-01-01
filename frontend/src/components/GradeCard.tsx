@@ -1,4 +1,7 @@
-import { GraduationCap, Printer } from "lucide-react";
+import { useState } from "react";
+import { Download, GraduationCap, Printer } from "lucide-react";
+import { getErrorMessage } from "../api/client";
+import { downloadFile } from "../api/download";
 import type { StudentResultDetail } from "../types/results";
 
 interface GradeCardProps {
@@ -10,6 +13,22 @@ export default function GradeCard({
   result,
   printable = false,
 }: GradeCardProps) {
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
+
+  async function downloadGradeCard() {
+    if (result.status !== "PUBLISHED") return;
+    setDownloading(true);
+    setDownloadError("");
+    try {
+      await downloadFile("/results/" + result.id + "/pdf", "grade-card-" + result.id + ".pdf");
+    } catch (err) {
+      setDownloadError(getErrorMessage(err));
+    } finally {
+      setDownloading(false);
+    }
+  }
+
   function printGradeCard() {
     document.body.classList.add("printing-grade-card");
 
@@ -138,6 +157,10 @@ export default function GradeCard({
           <button className="result-button" onClick={printGradeCard}>
             <Printer size={16} /> Print Grade Card
           </button>
+          <button className="result-button" disabled={downloading} onClick={() => void downloadGradeCard()}>
+            <Download size={16} /> {downloading ? "Downloading..." : "Download PDF"}
+          </button>
+          {downloadError && <p className="result-error" role="alert">{downloadError}</p>}
         </div>
       )}
     </section>

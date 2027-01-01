@@ -80,3 +80,9 @@ desktop.ini
 logs/
 uploads/
 generated/
+
+# Stage 15: local Docker deployment secrets and database dumps
+.env.docker
+.env.docker.*
+!.env.docker.example
+*.dump

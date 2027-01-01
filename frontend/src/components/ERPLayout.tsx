@@ -105,6 +105,18 @@ const menuItems: MenuItem[] = [
     roles: managers,
   },
   {
+    label: "Reports and Analytics",
+    path: "/reports",
+    icon: ChartNoAxesCombined,
+    roles: managers,
+  },
+  {
+    label: "Audit Logs",
+    path: "/audit-logs",
+    icon: ClipboardList,
+    roles: ["ADMIN"],
+  },
+  {
     label: "User Management",
     path: "/users",
     icon: Users,

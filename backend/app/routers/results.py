@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
@@ -195,6 +195,35 @@ def get_result(
     return execute_operation(
         db,
         lambda: service.result_details(result_id),
+    )
+
+
+@router.get(
+    "/results/{result_id}/pdf",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}}},
+)
+def download_grade_card_pdf(
+    result_id: int,
+    current_user: CurrentUser,
+    db: DatabaseSession,
+):
+    # Preserve the existing result ownership and role authorization rules.
+    detail = get_result(result_id, current_user, db)
+    result = StudentResultDetailResponse.model_validate(
+        detail, from_attributes=True
+    ).model_dump()
+    if result["status"] != "PUBLISHED":
+        raise HTTPException(409, "Only published grade cards can be downloaded.")
+
+    from app.services.grade_card_pdf import build_grade_card_pdf
+    return Response(
+        content=build_grade_card_pdf(result),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="grade-card-{result_id}.pdf"',
+            "Cache-Control": "no-store",
+        },
     )
 
 

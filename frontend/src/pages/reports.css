@@ -1,0 +1,24 @@
+.report-filter { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; }
+.report-filter label { display:flex; flex:1 1 190px; flex-direction:column; gap:6px; font-size:13px; font-weight:600; min-width:0; }
+.report-filter input,.report-filter select { width:100%; box-sizing:border-box; min-height:42px; padding:9px 12px; border:1px solid #b9c6d2; border-radius:7px; font:inherit; background:transparent; color:inherit; }
+.report-filter select option { background:#fff; color:#172b3f; }
+.report-filter input:focus,.report-filter select:focus { outline:2px solid #2563eb; outline-offset:1px; }
+.report-context { display:flex; gap:12px; align-items:center; margin-bottom:14px; }
+.report-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); gap:12px; }
+.report-metrics.compact { grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); margin-bottom:15px; }
+.report-metric { display:flex; flex-direction:column; gap:8px; min-width:0; padding:15px; border:1px solid #cbd5e1; border-radius:8px; }
+.report-metric span { font-size:13px; font-weight:500; }
+.report-metric strong { font-size:28px; line-height:1.1; font-variant-numeric:tabular-nums; }
+.report-metric small,.report-muted { font-size:12px; line-height:1.55; opacity:.76; }
+.report-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:16px; align-items:start; }
+.report-bars { display:flex; flex-direction:column; gap:12px; }
+.report-bar-row { display:grid; grid-template-columns:minmax(100px,145px) minmax(50px,1fr) 34px; gap:10px; align-items:center; font-size:13px; }
+.report-bar-row strong { text-align:right; font-variant-numeric:tabular-nums; }
+.report-bar-track { height:9px; border-radius:999px; background:#dbe4ec; overflow:hidden; }
+.report-bar-fill { height:100%; border-radius:999px; background:#2563eb; }
+.report-bar-fill.green { background:#15803d; }.report-bar-fill.red { background:#b91c1c; }.report-bar-fill.amber { background:#b45309; }
+.report-cell-note { display:block; font-size:12px; margin-top:3px; opacity:.76; }
+.report-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.report-filter + .report-buttons { margin-top:16px; }
+.report-pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; margin-top:16px; font-size:13px; }
+.report-action { font-size:12px; font-weight:600; overflow-wrap:anywhere; }

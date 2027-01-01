@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Calculator, RefreshCw } from "lucide-react";
 
 import api, { getErrorMessage } from "../api/client";
@@ -33,33 +33,57 @@ export default function ResultManagement() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  const pendingRequest = useRef<AbortController | null>(null);
+
+  const cancelRequest = useCallback(() => {
+    pendingRequest.current?.abort();
+    pendingRequest.current = null;
+  }, []);
+
+  // Initial loading is already true. Only asynchronous responses update
+  // React state here; the manual refresh handler starts the loading state.
+  const requestData = useCallback(() => {
+    cancelRequest();
+
+    const controller = new AbortController();
+    pendingRequest.current = controller;
+    const { signal } = controller;
+
+    return Promise.all([
+      api.get<ExaminationOption[]>("/examinations", { signal }),
+      api.get<StudentOption[]>("/academic/students", { signal }),
+      api.get<GradingScheme[]>("/grading-schemes", { signal }),
+      api.get<StudentResult[]>("/results", { signal }),
+    ])
+      .then(([examResponse, studentResponse, schemeResponse, resultResponse]) => {
+        if (signal.aborted) return;
+
+        setExaminations(examResponse.data);
+        setStudents(studentResponse.data);
+        setSchemes(schemeResponse.data);
+        setResults(resultResponse.data);
+      })
+      .catch((err: unknown) => {
+        if (!signal.aborted) setError(getErrorMessage(err));
+      })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false);
+        if (pendingRequest.current === controller) {
+          pendingRequest.current = null;
+        }
+      });
+  }, [cancelRequest]);
+
   async function loadData() {
     setLoading(true);
     setError("");
-
-    try {
-      const [examResponse, studentResponse, schemeResponse, resultResponse] =
-        await Promise.all([
-          api.get<ExaminationOption[]>("/examinations"),
-          api.get<StudentOption[]>("/academic/students"),
-          api.get<GradingScheme[]>("/grading-schemes"),
-          api.get<StudentResult[]>("/results"),
-        ]);
-
-      setExaminations(examResponse.data);
-      setStudents(studentResponse.data);
-      setSchemes(schemeResponse.data);
-      setResults(resultResponse.data);
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
+    await requestData();
   }
 
   useEffect(() => {
-    void loadData();
-  }, []);
+    void requestData();
+    return cancelRequest;
+  }, [requestData, cancelRequest]);
 
   async function refreshResults() {
     const response = await api.get<StudentResult[]>("/results");

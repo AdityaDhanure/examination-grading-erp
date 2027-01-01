@@ -43,6 +43,9 @@ import MarksReview from "./pages/MarksReview";
 import GradingSchemes from "./pages/GradingSchemes";
 import ResultManagement from "./pages/ResultManagement";
 import StudentResults from "./pages/StudentResults";
+import { FacultyCourses, FacultySubmissions, StudentTimetable } from "./pages/RoleWorkspaces";
+import Reports from "./pages/Reports";
+import AuditLogs from "./pages/AuditLogs";
 
 import {
   ROLE_LABELS,
@@ -250,6 +253,16 @@ const modules: {
     roles: managers,
   },
   {
+    path: "/reports",
+    title: "Reports and Analytics",
+    roles: managers,
+  },
+  {
+    path: "/audit-logs",
+    title: "Audit Logs",
+    roles: ["ADMIN"],
+  },
+  {
     path: "/users",
     title: "User Management",
     roles: ["ADMIN"],
@@ -341,6 +354,16 @@ function AppRoutes() {
                     <GradingSchemes />
                   ) : module.path === "/results" ? (
                     <ResultManagement />
+                  ) : module.path === "/reports" ? (
+                    <Reports />
+                  ) : module.path === "/audit-logs" ? (
+                    <AuditLogs />
+                  ) : module.path === "/faculty/courses" ? (
+                    <FacultyCourses />
+                  ) : module.path === "/faculty/submissions" ? (
+                    <FacultySubmissions />
+                  ) : module.path === "/student/timetable" ? (
+                    <StudentTimetable />
                   ) : module.path === "/student/results" ? (
                     <StudentResults />
                   ) : (

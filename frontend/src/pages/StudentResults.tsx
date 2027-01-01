@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { GraduationCap, RefreshCw } from "lucide-react";
 
 import api, { getErrorMessage } from "../api/client";
@@ -12,30 +12,54 @@ export default function StudentResults() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const pendingRequest = useRef<AbortController | null>(null);
+
+  const cancelRequest = useCallback(() => {
+    pendingRequest.current?.abort();
+    pendingRequest.current = null;
+  }, []);
+
+  // Initial loading is already true. Only asynchronous responses update
+  // React state here; the manual refresh handler starts the loading state.
+  const requestData = useCallback(() => {
+    cancelRequest();
+
+    const controller = new AbortController();
+    pendingRequest.current = controller;
+    const { signal } = controller;
+
+    return api.get<StudentResultDetail[]>("/student/results", { signal })
+      .then((response) => {
+        if (signal.aborted) return;
+
+        setResults(response.data);
+        setSelectedId((previous) =>
+          response.data.some((result) => result.id === previous)
+            ? previous
+            : response.data[0]?.id ?? null
+        );
+      })
+      .catch((err: unknown) => {
+        if (!signal.aborted) setError(getErrorMessage(err));
+      })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false);
+        if (pendingRequest.current === controller) {
+          pendingRequest.current = null;
+        }
+      });
+  }, [cancelRequest]);
+
   async function loadResults() {
     setLoading(true);
     setError("");
-
-    try {
-      const response = await api.get<StudentResultDetail[]>("/student/results");
-
-      setResults(response.data);
-
-      setSelectedId((previous) =>
-        response.data.some((result) => result.id === previous)
-          ? previous
-          : response.data[0]?.id ?? null
-      );
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
+    await requestData();
   }
 
   useEffect(() => {
-    void loadResults();
-  }, []);
+    void requestData();
+    return cancelRequest;
+  }, [requestData, cancelRequest]);
 
   const selected = results.find((result) => result.id === selectedId);
 

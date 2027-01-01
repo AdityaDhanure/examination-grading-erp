@@ -1,4 +1,8 @@
-import { GraduationCap, Printer, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { Download, GraduationCap, Printer, X } from "lucide-react";
+import { getErrorMessage } from "../api/client";
+import { downloadFile } from "../api/download";
+import { openHallTicketPrintView } from "./hallTicketPrint";
 
 import type {
   HallTicketDetail,
@@ -13,6 +17,35 @@ export default function HallTicketView({
   ticket,
   onClose,
 }: Props) {
+  const printableRef = useRef<HTMLElement>(null);
+  const [error, setError] = useState("");
+  const [downloading, setDownloading] = useState(false);
+
+  function printTicket() {
+    setError("");
+    if (ticket.status !== "ISSUED") return;
+    try {
+      if (!printableRef.current) throw new Error("Hall ticket is not ready.");
+      openHallTicketPrintView(printableRef.current);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function downloadTicket() {
+    setError("");
+    if (ticket.status !== "ISSUED") return;
+    setDownloading(true);
+    try {
+      const filename = ticket.ticket_number.replace(/[^A-Za-z0-9_-]/g, "_");
+      await downloadFile(`/hall-tickets/${ticket.id}/pdf`, `hall-ticket-${filename}.pdf`);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setDownloading(false);
+    }
+  }
+
   return (
     <div className="hall-ticket-container">
       <div className="hall-ticket-actions">
@@ -27,14 +60,26 @@ export default function HallTicketView({
         <button
           className="btn btn-primary"
           disabled={ticket.status !== "ISSUED"}
-          onClick={() => window.print()}
+          onClick={printTicket}
         >
           <Printer size={16} />
           Print / Save PDF
         </button>
+
+        <button
+          className="btn btn-primary"
+          disabled={ticket.status !== "ISSUED" || downloading}
+          onClick={() => void downloadTicket()}
+        >
+          <Download size={16} />
+          {downloading ? "Downloading..." : "Download PDF"}
+        </button>
       </div>
 
+      {error && <p className="result-error" role="alert">{error}</p>}
+
       <article
+        ref={printableRef}
         id="printable-hall-ticket"
         className="hall-ticket-document"
       >

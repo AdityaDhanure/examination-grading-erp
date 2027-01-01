@@ -13,6 +13,7 @@ from app.routers.examination import router as examination_router
 from app.routers.eligibility import router as eligibility_router
 from app.routers.assessment import router as assessment_router
 from app.routers.results import router as results_router
+from app.routers.reports import router as reports_router
 
 
 app = FastAPI(
@@ -66,6 +67,7 @@ app.include_router(examination_router)
 app.include_router(eligibility_router)
 app.include_router(assessment_router)
 app.include_router(results_router)
+app.include_router(reports_router)
 
 
 @app.get("/", tags=["System"])

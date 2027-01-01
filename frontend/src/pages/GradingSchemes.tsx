@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Plus, RefreshCw, Trash2 } from "lucide-react";
 
 import api, { getErrorMessage } from "../api/client";
@@ -41,28 +41,53 @@ export default function GradingSchemes() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  const pendingRequest = useRef<AbortController | null>(null);
+
+  const cancelRequest = useCallback(() => {
+    pendingRequest.current?.abort();
+    pendingRequest.current = null;
+  }, []);
+
+  // Initial loading is already true. Only asynchronous responses update
+  // React state here; the manual refresh handler starts the loading state.
+  const requestData = useCallback(() => {
+    cancelRequest();
+
+    const controller = new AbortController();
+    pendingRequest.current = controller;
+    const { signal } = controller;
+
+    return Promise.all([
+      api.get<ProgrammeOption[]>("/academic/programmes", { signal }),
+      api.get<GradingScheme[]>("/grading-schemes", { signal }),
+    ])
+      .then(([programmeResponse, schemeResponse]) => {
+        if (signal.aborted) return;
+
+        setProgrammes(programmeResponse.data);
+        setSchemes(schemeResponse.data);
+      })
+      .catch((err: unknown) => {
+        if (!signal.aborted) setError(getErrorMessage(err));
+      })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false);
+        if (pendingRequest.current === controller) {
+          pendingRequest.current = null;
+        }
+      });
+  }, [cancelRequest]);
+
   async function loadData() {
     setLoading(true);
     setError("");
-
-    try {
-      const [programmeResponse, schemeResponse] = await Promise.all([
-        api.get<ProgrammeOption[]>("/academic/programmes"),
-        api.get<GradingScheme[]>("/grading-schemes"),
-      ]);
-
-      setProgrammes(programmeResponse.data);
-      setSchemes(schemeResponse.data);
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
+    await requestData();
   }
 
   useEffect(() => {
-    void loadData();
-  }, []);
+    void requestData();
+    return cancelRequest;
+  }, [requestData, cancelRequest]);
 
   function updateBand<K extends keyof GradeBandCreate>(
     index: number,
